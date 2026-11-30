@@ -15,6 +15,10 @@
 - [ ] **Fitur Geofencing Tunai:** Implementasi radius 50m berbasis koordinat Google Maps untuk aktivasi pembayaran tunai di toko.
 
 ## Arsip
+- [x] **Optimasi CPU Middleware Cloudflare Worker (Eliminasi Error 1102) & Pembersihan `wrangler.jsonc`:**
+  - [x] Memperketat `config.matcher` pada `src/middleware.ts` untuk melewati file statis, font, `robots.txt`, `sitemap.xml`, dan `manifest.webmanifest`.
+  - [x] Mengoptimalkan `updateSession` di `src/lib/supabase/middleware.ts` untuk bypass webhook/public API stateless dan melewati inisialisasi Supabase/`getUser()` saat request tidak membawa auth cookie.
+  - [x] Menghapus variabel residual `MAYAR_*` dari `wrangler.jsonc`.
 - [x] **Penuntasan Migrasi Pembayaran ke Midtrans di Admin Dashboard & Kasir POS:**
   - [x] Pembersihan residu Mayar pada splash redirect `KasirPosClient.tsx` & `kasir/page.tsx` (`paymentDone`/`paymentCode`).
   - [x] Migrasi indikator *System Health* Admin (`admin/(dashboard)/actions.ts`, `DashboardClient.tsx`) ke status live `Midtrans (Sandbox/Live)`.

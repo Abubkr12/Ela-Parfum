@@ -2,12 +2,17 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function updateSession(request: NextRequest) {
-  let supabaseResponse = NextResponse.next({
-    request,
-  })
+  const pathname = request.nextUrl.pathname
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_U || "https://sstduefzeufwmltjzknc.supabase.co";
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_A || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzdGR1ZWZ6ZXVmd21sdGp6a25jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MzM3NzIsImV4cCI6MjA5NjQwOTc3Mn0.iG8vBeSWTP_rFgX5nEHM5w-25BjopBXugv6i9bn3jFU";
+  // Bypass auth session overhead on stateless webhooks & public stock API
+  if (
+    pathname === '/api/midtrans/webhook' ||
+    pathname === '/api/payment/notification' ||
+    pathname === '/api/product-stocks' ||
+    pathname === '/api/health'
+  ) {
+    return NextResponse.next({ request })
+  }
 
   const host = (
     request.headers.get('x-forwarded-host') ||
@@ -16,9 +21,77 @@ export async function updateSession(request: NextRequest) {
     ''
   ).toLowerCase()
   const isCashierHost = host.includes('cashier.')
-  const isKasirRoute = request.nextUrl.pathname.startsWith('/kasir')
-  const isAdminRoute = request.nextUrl.pathname.startsWith('/admin')
+  const isKasirRoute = pathname.startsWith('/kasir')
+  const isAdminRoute = pathname.startsWith('/admin')
   const useAdminAuth = isAdminRoute || isKasirRoute || isCashierHost
+
+  // Allow static & API pass-through on cashier subdomain before instantiating Supabase
+  if (
+    isCashierHost &&
+    (pathname.startsWith('/_next') ||
+      pathname.startsWith('/api') ||
+      pathname.startsWith('/assets') ||
+      pathname.startsWith('/images') ||
+      pathname === '/favicon.ico')
+  ) {
+    return NextResponse.next({ request })
+  }
+
+  // Redirect /kasir on main domain directly to cashier subdomain
+  if (isKasirRoute && !isCashierHost && host.includes('elaparfum.web.id')) {
+    return NextResponse.redirect(new URL('https://cashier.elaparfum.web.id/'), 307)
+  }
+
+  // Skip Supabase client initialization & network getUser() when no auth cookie is present
+  const authCookiePrefix = useAdminAuth ? 'sb-admin-auth-token' : 'sb-'
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith(authCookiePrefix))
+
+  if (!hasAuthCookie) {
+    if (isCashierHost) {
+      if (pathname === '/login') {
+        return NextResponse.rewrite(new URL('/kasir/login', request.url))
+      }
+      if (pathname === '/kasir/login') {
+        return NextResponse.next({ request })
+      }
+      return NextResponse.redirect(new URL('/login', request.url), 307)
+    }
+
+    if (isKasirRoute) {
+      if (pathname === '/kasir/login') {
+        return NextResponse.next({ request })
+      }
+      return NextResponse.redirect(new URL('/kasir/login', request.url), 307)
+    }
+
+    if (isAdminRoute) {
+      if (pathname === '/admin/login') {
+        return NextResponse.next({ request })
+      }
+      const url = request.nextUrl.clone()
+      url.pathname = '/admin/login'
+      return NextResponse.redirect(url, { status: 307 })
+    }
+
+    const protectedRoutes = ['/profil', '/pesanan', '/voucher', '/keranjang', '/checkout/success']
+    if (protectedRoutes.some((route) => pathname.startsWith(route))) {
+      const url = request.nextUrl.clone()
+      url.pathname = '/login'
+      url.searchParams.set('next', pathname)
+      return NextResponse.redirect(url, { status: 307 })
+    }
+
+    return NextResponse.next({ request })
+  }
+
+  let supabaseResponse = NextResponse.next({
+    request,
+  })
+
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_U || "https://sstduefzeufwmltjzknc.supabase.co";
+  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_A || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNzdGR1ZWZ6ZXVmd21sdGp6a25jIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODA4MzM3NzIsImV4cCI6MjA5NjQwOTc3Mn0.iG8vBeSWTP_rFgX5nEHM5w-25BjopBXugv6i9bn3jFU";
 
   const supabase = createServerClient(
     supabaseUrl,
