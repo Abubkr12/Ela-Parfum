@@ -51,11 +51,13 @@ export default function KasirPaymentModal({
     orderId: number;
     orderCode: string;
     qrDataUrl: string;
+    simulatorQrUrl?: string;
     qrString: string;
+    transactionId?: string;
     expiresAt: string;
-    mayarLink?: string;
     isSandbox?: boolean;
   } | null>(null);
+  const [useFallbackQrImg, setUseFallbackQrImg] = useState<boolean>(false);
   const [qrisError, setQrisError] = useState<string | null>(null);
   const [qrisPaid, setQrisPaid] = useState<boolean>(false);
   const [secondsLeft, setSecondsLeft] = useState<number>(900);
@@ -162,7 +164,7 @@ export default function KasirPaymentModal({
     [onPaymentSuccess]
   );
 
-  // Combine 3s Mayar polling, cross-tab storage broadcast, and Supabase realtime updates.
+  // Combine 3s Midtrans polling, cross-tab storage broadcast, and Supabase realtime updates.
   useEffect(() => {
     if (!qrisData || qrisPaid) return;
 
@@ -179,7 +181,7 @@ export default function KasirPaymentModal({
 
       try {
         const res = await fetch(
-          `/api/kasir/order?orderId=${orderId}&storeId=${payload.storeId}&checkMayar=true`,
+          `/api/kasir/order?orderId=${orderId}&storeId=${payload.storeId}&checkMidtrans=true`,
           { signal: controller.signal }
         );
         const text = await res.text();
@@ -192,6 +194,10 @@ export default function KasirPaymentModal({
         }
         if (data.isPaid && activeQrisOrderIdRef.current === orderId) {
           handleQrisSuccess(orderId, data.orderCode || orderCode);
+        } else if (data.isFailed && activeQrisOrderIdRef.current === orderId) {
+          if (pollingRef.current) clearInterval(pollingRef.current);
+          setQrisData(null);
+          setQrisError("QRIS telah kedaluwarsa atau dibatalkan. Silakan buat ulang QRIS.");
         }
       } catch (err: any) {
         if (err?.name !== "AbortError") {
@@ -242,10 +248,11 @@ export default function KasirPaymentModal({
     };
   }, [qrisData, qrisPaid, payload.storeId, supabase, handleQrisSuccess]);
 
-  // Manual trigger prevents creating unbilled QRIS invoices on tab switch.
+  // Manual trigger prevents creating unbilled QRIS transactions on tab switch.
   const handleGenerateQris = async () => {
     setQrisLoading(true);
     setQrisError(null);
+    setUseFallbackQrImg(false);
     qrisSuccessHandledRef.current = false;
     try {
       const res = await fetch("/api/kasir/order", {
@@ -258,16 +265,17 @@ export default function KasirPaymentModal({
       });
       const data = await safeParseResponse(res);
       if (!res.ok || !data.success) {
-        setQrisError(data.error || "Gagal membuat QRIS Mayar.");
+        setQrisError(data.error || "Gagal membuat QRIS Midtrans.");
       } else {
         setQrisData({
           orderId: data.orderId,
           orderCode: data.orderCode,
           qrDataUrl: data.qrDataUrl,
+          simulatorQrUrl: data.simulatorQrUrl || undefined,
           qrString: data.qrString || "",
+          transactionId: data.transactionId || undefined,
           expiresAt: data.expiresAt || new Date(Date.now() + 900000).toISOString(),
           isSandbox: data.isSandbox,
-          mayarLink: data.mayarLink || undefined,
         });
         setSecondsLeft(900);
       }
@@ -290,7 +298,7 @@ export default function KasirPaymentModal({
     setCheckingStatus(true);
     try {
       const res = await fetch(
-        `/api/kasir/order?orderId=${targetOrderId}&storeId=${payload.storeId}&checkMayar=true`,
+        `/api/kasir/order?orderId=${targetOrderId}&storeId=${payload.storeId}&checkMidtrans=true`,
         { signal: controller.signal }
       );
       const data = await safeParseResponse(res);
@@ -302,8 +310,12 @@ export default function KasirPaymentModal({
           toast.success("Pembayaran QRIS berhasil dikonfirmasi lunas!");
         }
         handleQrisSuccess(targetOrderId, data.orderCode || targetOrderCode);
+      } else if (data.isFailed) {
+        if (pollingRef.current) clearInterval(pollingRef.current);
+        setQrisData(null);
+        setQrisError("QRIS telah kedaluwarsa atau dibatalkan. Silakan buat ulang QRIS.");
       } else {
-        toast.info("Pembayaran belum terdeteksi di sistem Mayar. Silakan coba beberapa saat lagi.");
+        toast.info("Pembayaran belum terdeteksi di sistem Midtrans. Silakan coba beberapa saat lagi.");
       }
     } catch (err: any) {
       if (err?.name !== "AbortError" && isMountedRef.current) {
@@ -557,7 +569,7 @@ export default function KasirPaymentModal({
             className={`pos-pay-tab ${activeTab === "QRIS" ? "is-active" : ""}`}
           >
             <QrCode size={18} aria-hidden="true" />
-            <span>QRIS Mayar</span>
+            <span>QRIS Midtrans</span>
           </button>
 
           <button
@@ -788,7 +800,7 @@ export default function KasirPaymentModal({
                       fontFamily: "var(--font-display, serif)",
                     }}
                   >
-                    QRIS Dinamis Mayar
+                    QRIS Dinamis Midtrans
                   </h3>
 
                   <p
@@ -800,7 +812,7 @@ export default function KasirPaymentModal({
                       margin: "0 0 1.25rem",
                     }}
                   >
-                    Klik tombol di bawah untuk membuat kode QRIS instan resmi Mayar sesuai tagihan{" "}
+                    Klik tombol di bawah untuk membuat kode QRIS instan resmi Midtrans sesuai tagihan{" "}
                     <strong>{formatRupiah(payload.total)}</strong>.
                   </p>
 
@@ -834,7 +846,7 @@ export default function KasirPaymentModal({
                     style={{ margin: "0 auto 1rem" }}
                   />
                   <p style={{ color: "var(--pos-muted)", fontSize: "0.95rem", fontWeight: 600 }}>
-                    Menghubungkan ke Mayar & Membuat QRIS Dinamis...
+                    Menghubungkan ke Midtrans & Membuat QRIS Dinamis...
                   </p>
                 </div>
               )}
@@ -891,7 +903,7 @@ export default function KasirPaymentModal({
                     Pembayaran Lunas
                   </h3>
                   <p style={{ color: "var(--pos-muted)", fontSize: "0.9rem", marginTop: 6 }}>
-                    Sistem otomatis memverifikasi pembayaran QRIS Mayar. Menyiapkan struk...
+                    Sistem otomatis memverifikasi pembayaran QRIS Midtrans. Menyiapkan struk...
                   </p>
                 </div>
               )}
@@ -915,7 +927,7 @@ export default function KasirPaymentModal({
                         }}
                       >
                         <FlaskConical size={13} aria-hidden="true" />
-                        <span>Mode Sandbox (Pengujian Mayar)</span>
+                        <span>Mode Sandbox (Pengujian Midtrans)</span>
                       </span>
                     ) : (
                       <span
@@ -933,7 +945,7 @@ export default function KasirPaymentModal({
                         }}
                       >
                         <CheckCircle2 size={13} aria-hidden="true" />
-                        <span>Live Publik (Mayar Production)</span>
+                        <span>Live Publik (Midtrans Production)</span>
                       </span>
                     )}
                   </div>
@@ -975,11 +987,24 @@ export default function KasirPaymentModal({
                   >
                     {qrisData.qrDataUrl ? (
                       <img
-                        src={qrisData.qrDataUrl}
-                        alt="QRIS Mayar Ela Parfum"
+                        src={
+                          useFallbackQrImg && qrisData.simulatorQrUrl
+                            ? qrisData.simulatorQrUrl
+                            : qrisData.qrDataUrl
+                        }
+                        alt="QRIS Midtrans Ela Parfum"
                         width={240}
                         height={240}
                         className="pos-qris-img"
+                        onError={() => {
+                          if (
+                            !useFallbackQrImg &&
+                            qrisData.simulatorQrUrl &&
+                            qrisData.simulatorQrUrl !== qrisData.qrDataUrl
+                          ) {
+                            setUseFallbackQrImg(true);
+                          }
+                        }}
                       />
                     ) : (
                       <div
@@ -1061,8 +1086,38 @@ export default function KasirPaymentModal({
                         }}
                       >
                         <FlaskConical size={13} aria-hidden="true" style={{ color: "var(--pos-accent-text)" }} />
-                        <span>Pengujian Sandbox Mayar</span>
+                        <span>Pengujian Sandbox Midtrans</span>
                       </div>
+                      {(qrisData.simulatorQrUrl || qrisData.qrDataUrl) && (
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            const qrUrlToCopy = qrisData.simulatorQrUrl || qrisData.qrDataUrl;
+                            try {
+                              await navigator.clipboard?.writeText(qrUrlToCopy);
+                              toast.success("URL QRIS disalin! Paste di Simulator Midtrans lalu klik Scan QR & Pay.");
+                            } catch {
+                              toast.info("Buka Simulator Midtrans dan masukkan URL QRIS transaksi ini.");
+                            }
+                            window.open(
+                              "https://simulator.sandbox.midtrans.com/v2/qris/index",
+                              "_blank",
+                              "noopener,noreferrer"
+                            );
+                          }}
+                          className="pos-btn-secondary"
+                          style={{
+                            padding: "0.55rem 1rem",
+                            fontSize: "0.78rem",
+                            color: "var(--pos-accent-text)",
+                            width: "100%",
+                            maxWidth: "340px",
+                          }}
+                        >
+                          <ExternalLink size={13} aria-hidden="true" />
+                          <span>Salin URL QR & Buka Simulator Midtrans</span>
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={handleSimulateSandboxPayment}
@@ -1088,40 +1143,6 @@ export default function KasirPaymentModal({
                           </>
                         )}
                       </button>
-
-                      {qrisData.mayarLink && (
-                        <a
-                          href={qrisData.mayarLink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          onClick={(e) => {
-                            if (typeof window !== "undefined") {
-                              e.preventDefault();
-                              const w = 520;
-                              const h = 760;
-                              const left = Math.max(0, (window.screen.width - w) / 2);
-                              const top = Math.max(0, (window.screen.height - h) / 2);
-                              window.open(
-                                qrisData.mayarLink,
-                                "mayar_checkout",
-                                `width=${w},height=${h},top=${top},left=${left},scrollbars=yes,resizable=yes`
-                              );
-                            }
-                          }}
-                          className="pos-btn-secondary"
-                          style={{
-                            padding: "0.55rem 1rem",
-                            fontSize: "0.78rem",
-                            color: "var(--pos-accent-text)",
-                            textDecoration: "none",
-                            width: "100%",
-                            maxWidth: "340px",
-                          }}
-                        >
-                          <ExternalLink size={13} aria-hidden="true" />
-                          <span>Buka Checkout Mayar (Simulasi di Server Mayar)</span>
-                        </a>
-                      )}
                       <span style={{ fontSize: "0.72rem", color: "var(--pos-muted)" }}>
                         *Fitur pengujian otomatis nonaktif saat beralih ke Live Publik.
                       </span>
@@ -1134,7 +1155,18 @@ export default function KasirPaymentModal({
                       manualCheckAbortRef.current?.abort();
                       setCheckingStatus(false);
                       qrisSuccessHandledRef.current = false;
+                      const orderIdToCancel = qrisData.orderId;
                       setQrisData(null);
+                      if (orderIdToCancel) {
+                        fetch("/api/kasir/order", {
+                          method: "POST",
+                          headers: { "Content-Type": "application/json" },
+                          body: JSON.stringify({
+                            action: "cancel_qris",
+                            payload: { orderId: orderIdToCancel },
+                          }),
+                        }).catch(() => {});
+                      }
                     }}
                     className="pos-qris-reset-btn"
                   >

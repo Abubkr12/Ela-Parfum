@@ -75,6 +75,40 @@ export async function fulfillPaidOrder(
     return { found: true, alreadyPaid: true, orderId: order.id };
   }
 
+  const isPosOrder = Boolean(
+    order.order_code?.startsWith("MW-POS-") || order.cashier_name
+  );
+  const nowIso = new Date().toISOString();
+
+  const updatePayload: Record<string, unknown> = {
+    status: isPosOrder ? "completed" : "paid",
+    payment_status: "paid",
+    paid_at: nowIso,
+  };
+
+  if (isPosOrder) {
+    updatePayload.payment_verified_at = nowIso;
+  } else if (options.paymentMethodLabel) {
+    updatePayload.payment_method = options.paymentMethodLabel;
+  }
+
+  // Atomic claim before stock deduction/shipment to avoid webhook vs polling double-fulfillment
+  const { data: claimed, error: updateError } = await supabaseAdmin
+    .from("orders")
+    .update(updatePayload)
+    .eq("id", order.id)
+    .or("payment_status.is.null,payment_status.neq.paid")
+    .select("id");
+
+  if (updateError) {
+    console.error("Failed to update order status:", updateError);
+    return { found: true, alreadyPaid: false, orderId: order.id };
+  }
+
+  if (!claimed || claimed.length === 0) {
+    return { found: true, alreadyPaid: true, orderId: order.id };
+  }
+
   let storeId = order.store_id;
   if (!storeId) {
     const originNameMatch = order.notes?.match(/Origin:\s*([^|]+)/);
@@ -89,25 +123,6 @@ export async function fulfillPaidOrder(
 
   await deductOrderStock(order.id, storeId);
 
-  const updatePayload: Record<string, unknown> = {
-    status: "paid",
-    payment_status: "paid",
-    paid_at: new Date().toISOString(),
-  };
-
-  if (options.paymentMethodLabel) {
-    updatePayload.payment_method = options.paymentMethodLabel;
-  }
-
-  const { error: updateError } = await supabaseAdmin
-    .from("orders")
-    .update(updatePayload)
-    .eq("id", order.id);
-
-  if (updateError) {
-    console.error("Failed to update order status:", updateError);
-  }
-
   const customReqMatch = order.notes?.match(/CustomRequestID:\s*([a-f0-9-]+)/i);
   if (customReqMatch?.[1]) {
     const customReqId = customReqMatch[1];
@@ -116,7 +131,7 @@ export async function fulfillPaidOrder(
       .update({
         status: "paid",
         payment_status: "paid",
-        paid_at: new Date().toISOString(),
+        paid_at: nowIso,
       })
       .eq("id", customReqId);
   }
@@ -127,7 +142,7 @@ export async function fulfillPaidOrder(
       (order.courier_name.toLowerCase().includes("ambil di tempat") ||
         order.courier_name.toLowerCase().includes("pickup")));
 
-  if (!isPickup && !order.waybill_number) {
+  if (!isPosOrder && !isPickup && !order.waybill_number) {
     await triggerBiteshipOrder(supabaseAdmin, order, orderCode);
   }
 

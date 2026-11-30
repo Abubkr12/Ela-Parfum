@@ -136,7 +136,7 @@ export default function KasirFilters() {
           >
             <option value="all">Semua Metode Bayar</option>
             <option value="TUNAI">Tunai (Cash)</option>
-            <option value="QRIS">QRIS Mayar</option>
+            <option value="QRIS">QRIS Midtrans</option>
             <option value="TRANSFER">Transfer Bank</option>
           </select>
         </div>

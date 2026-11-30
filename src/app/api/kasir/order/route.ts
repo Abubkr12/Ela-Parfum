@@ -2,11 +2,15 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deductOrderStock } from "@/lib/stock/refill-stock";
 import {
-  createMayarDynamicQris,
-  createMayarInvoice,
-  getMayarConfig,
-  getMayarInvoiceStatus,
-} from "@/lib/mayar";
+  cancelMidtransTransaction,
+  createMidtransQrisCharge,
+  getMidtransConfig,
+  getMidtransTransactionStatus,
+  isMidtransFailedStatus,
+  isMidtransPaidStatus,
+  type MidtransSnapItem,
+} from "@/lib/midtrans";
+import { fulfillPaidOrder } from "@/lib/order-fulfillment";
 import { PosBillItem } from "@/app/kasir/actions";
 
 function generatePosOrderCode() {
@@ -23,15 +27,15 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const orderIdStr = searchParams.get("orderId");
-    const storeIdStr = searchParams.get("storeId");
-    const checkMayar = searchParams.get("checkMayar") === "true";
+    const checkMidtrans =
+      searchParams.get("checkMidtrans") === "true" ||
+      searchParams.get("checkMayar") === "true";
 
     if (!orderIdStr) {
       return NextResponse.json({ isPaid: false, error: "Missing orderId" }, { status: 400 });
     }
 
     const orderId = parseInt(orderIdStr, 10);
-    const storeId = storeIdStr ? parseInt(storeIdStr, 10) : 1;
 
     const supabaseAdmin = createAdminClient();
     const { data: order, error } = await supabaseAdmin
@@ -58,40 +62,46 @@ export async function GET(request: Request) {
       });
     }
 
-    // Jika belum lunas dan ada permintaan sinkronisasi Mayar resmi (dari tombol Cek Status Lunas)
-    if (checkMayar && order.notes) {
-      const invoiceIdMatch = order.notes.match(/MayarInvoiceID:\s*([a-f0-9-]+)/i);
-      if (invoiceIdMatch && invoiceIdMatch[1]) {
-        const invoiceId = invoiceIdMatch[1].trim();
-        const mayarCheck = await getMayarInvoiceStatus(invoiceId);
+    if (order.status === "cancelled" || order.payment_status === "rejected") {
+      return NextResponse.json({
+        isPaid: false,
+        isFailed: true,
+        transactionStatus: order.status === "cancelled" ? "cancel" : "expire",
+      });
+    }
 
-        if (mayarCheck.isPaid) {
-          const nowIso = new Date().toISOString();
-          // Update order menjadi lunas
-          await supabaseAdmin
-            .from("orders")
-            .update({
-              status: "completed",
-              payment_status: "paid",
-              paid_at: nowIso,
-              payment_verified_at: nowIso,
-            })
-            .eq("id", order.id);
+    // Rekonsiliasi langsung ke Midtrans Core API status endpoint
+    if (checkMidtrans) {
+      const statusRes = await getMidtransTransactionStatus(order.order_code);
 
-          // Potong stok cabang secara aman & idempotent
-          try {
-            await deductOrderStock(order.id, storeId);
-          } catch (stkErr) {
-            console.error("[GET /api/kasir/order] Gagal memotong stok setelah verifikasi Mayar:", stkErr);
-          }
+      if (
+        statusRes &&
+        isMidtransPaidStatus(statusRes.transaction_status, statusRes.fraud_status)
+      ) {
+        await fulfillPaidOrder(order.order_code);
+        return NextResponse.json({
+          isPaid: true,
+          orderCode: order.order_code,
+          paidAt: new Date().toISOString(),
+          source: "midtrans_status_reconciliation",
+        });
+      }
 
-          return NextResponse.json({
-            isPaid: true,
-            orderCode: order.order_code,
-            paidAt: nowIso,
-            source: "mayar_invoice_reconciliation",
-          });
-        }
+      if (statusRes && isMidtransFailedStatus(statusRes.transaction_status)) {
+        await supabaseAdmin
+          .from("orders")
+          .update({
+            status: "cancelled",
+            payment_status: "rejected",
+          })
+          .eq("id", order.id)
+          .or("payment_status.is.null,payment_status.neq.paid");
+
+        return NextResponse.json({
+          isPaid: false,
+          isFailed: true,
+          transactionStatus: statusRes.transaction_status,
+        });
       }
     }
 
@@ -102,7 +112,7 @@ export async function GET(request: Request) {
   }
 }
 
-// POST: Buat Order Kasir (QRIS Mayar Dinamis / Tunai / Transfer / Simulasi Sandbox)
+// POST: Buat Order Kasir (QRIS Midtrans Dinamis / Tunai / Transfer / Simulasi Sandbox)
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -110,8 +120,8 @@ export async function POST(request: Request) {
 
     // ── AKSI KHUSUS: SIMULASI BAYAR QRIS (HANYA AKTIF DI MODE SANDBOX TESTING) ──
     if (action === "simulate_sandbox_pay") {
-      const config = getMayarConfig();
-      if (!config.isSandbox) {
+      const config = getMidtransConfig();
+      if (config.isProduction) {
         return NextResponse.json(
           { success: false, error: "Simulasi pembayaran ditolak: hanya diizinkan dalam mode Sandbox!" },
           { status: 403 }
@@ -119,45 +129,61 @@ export async function POST(request: Request) {
       }
 
       const orderId = payload?.orderId;
-      const storeId = payload?.storeId || 1;
 
       if (!orderId) {
         return NextResponse.json({ success: false, error: "Parameter orderId tidak valid." }, { status: 400 });
       }
 
       const supabaseAdmin = createAdminClient();
-      const nowIso = new Date().toISOString();
-      const { data: updatedOrder, error: updateErr } = await supabaseAdmin
+      const { data: order, error: fetchErr } = await supabaseAdmin
         .from("orders")
-        .update({
-          status: "completed",
-          payment_status: "paid",
-          paid_at: nowIso,
-          payment_verified_at: nowIso,
-        })
+        .select("id, order_code")
         .eq("id", orderId)
-        .select()
         .single();
 
-      if (updateErr || !updatedOrder) {
+      if (fetchErr || !order) {
         return NextResponse.json(
-          { success: false, error: updateErr?.message || "Gagal mengupdate status order simulasi." },
-          { status: 500 }
+          { success: false, error: fetchErr?.message || "Order simulasi tidak ditemukan." },
+          { status: 404 }
         );
       }
 
-      // Potong stok cabang secara aman & idempotent
-      try {
-        await deductOrderStock(updatedOrder.id, storeId);
-      } catch (stkErr) {
-        console.error("[POST simulate_sandbox_pay] Warning gagal potong stok:", stkErr);
-      }
+      await fulfillPaidOrder(order.order_code);
 
       return NextResponse.json({
         success: true,
-        orderId: updatedOrder.id,
-        orderCode: updatedOrder.order_code,
+        orderId: order.id,
+        orderCode: order.order_code,
       });
+    }
+
+    // ── AKSI BATALKAN QRIS POS ──
+    if (action === "cancel_qris") {
+      const orderId = payload?.orderId;
+      if (!orderId) {
+        return NextResponse.json({ success: false, error: "Parameter orderId tidak valid." }, { status: 400 });
+      }
+
+      const supabaseAdmin = createAdminClient();
+      const { data: order } = await supabaseAdmin
+        .from("orders")
+        .select("id, order_code, status, payment_status")
+        .eq("id", orderId)
+        .single();
+
+      if (order && order.status === "pending" && order.payment_status !== "paid") {
+        await cancelMidtransTransaction(order.order_code);
+        await supabaseAdmin
+          .from("orders")
+          .update({
+            status: "cancelled",
+            payment_status: "rejected",
+          })
+          .eq("id", order.id)
+          .or("payment_status.is.null,payment_status.neq.paid");
+      }
+
+      return NextResponse.json({ success: true });
     }
 
     if (!payload || !payload.storeId || !payload.items || !payload.total) {
@@ -206,7 +232,7 @@ export async function POST(request: Request) {
       bottleNotes = ` | PosBottleItems: ${JSON.stringify(compactBottleData)}`;
     }
 
-    // ── AKSI 1: BUAT ORDER QRIS MAYAR DINAMIS ─────────────────────
+    // ── AKSI 1: BUAT ORDER QRIS MIDTRANS DINAMIS ─────────────────────
     if (action === "create_qris") {
       // 1. Simpan pesanan ke database (pending / unpaid)
       const { data: order, error: orderErr } = await supabaseAdmin
@@ -224,7 +250,7 @@ export async function POST(request: Request) {
           store_id: payload.storeId,
           fulfillment_type: "pickup",
           cashier_name: payload.cashierName,
-          notes: `Transaksi Kasir Toko Cabang #${payload.storeId} [QRIS Mayar Inline]${refillNotes}${bottleNotes}`,
+          notes: `Transaksi Kasir Toko Cabang #${payload.storeId} [QRIS Midtrans]${refillNotes}${bottleNotes}`,
         })
         .select()
         .single();
@@ -251,57 +277,63 @@ export async function POST(request: Request) {
         await supabaseAdmin.from("order_items").insert(orderItemsToInsert);
       }
 
-      // 3. Request Dynamic QRIS ke Mayar API (/hl/v1/qrcode/create) & Mayar Invoice Link secara paralel
-      const [qrisRes, invoiceRes] = await Promise.all([
-        createMayarDynamicQris(payload.total),
-        createMayarInvoice({
-          amount: payload.total,
-          orderCode: order.order_code,
-          customerName: payload.customerName,
-          customerPhone: payload.customerPhone,
-          redirectUrl: `https://cashier.elaparfum.web.id/?mayar_done=1&code=${order.order_code}`,
-        }),
-      ]);
+      // 3. Request Dynamic QRIS ke Midtrans Core API (/v2/charge, payment_type: "qris")
+      const itemDetails: MidtransSnapItem[] = (payload.items as PosBillItem[]).map((item, idx) => ({
+        id: `POS-ITEM-${idx + 1}`,
+        price: Math.round(item.price),
+        quantity: item.quantity,
+        name: item.title,
+      }));
 
-      if (!qrisRes.success || !qrisRes.qrUrl) {
+      const qrisRes = await createMidtransQrisCharge({
+        orderId: order.order_code,
+        grossAmount: payload.total,
+        customerName: payload.customerName,
+        customerPhone: payload.customerPhone,
+        itemDetails,
+        expiryMinutes: 15,
+      });
+
+      if (!qrisRes.success) {
+        await supabaseAdmin
+          .from("orders")
+          .update({
+            status: "cancelled",
+            payment_status: "rejected",
+          })
+          .eq("id", order.id);
+
         return NextResponse.json(
           {
             success: false,
-            error: qrisRes.error || "Gagal mendapatkan gambar QRIS dari Mayar.",
-            isSandbox: qrisRes.isSandbox,
+            error: qrisRes.error || "Gagal mendapatkan QRIS dari Midtrans.",
+            isSandbox: !qrisRes.isProduction,
           },
           { status: 502 }
         );
       }
 
-      // Catat MayarInvoiceID & MayarInvoiceLink ke order.notes untuk rekonsiliasi realtime
-      let invoiceNotes = "";
-      if (invoiceRes?.invoiceId) {
-        invoiceNotes += ` | MayarInvoiceID: ${invoiceRes.invoiceId}`;
-      }
-      if (invoiceRes?.link) {
-        invoiceNotes += ` | MayarInvoiceLink: ${invoiceRes.link}`;
-      }
-      if (invoiceNotes) {
-        await supabaseAdmin
-          .from("orders")
-          .update({
-            notes: `${order.notes || ""}${invoiceNotes}`,
-          })
-          .eq("id", order.id);
-      }
+      const txRef = qrisRes.transactionId || order.order_code;
+      await supabaseAdmin
+        .from("orders")
+        .update({
+          midtrans_id: txRef,
+          midtrans_url: qrisRes.simulatorQrUrl || qrisRes.qrImageUrl || null,
+          notes: `${order.notes || ""} | MidtransTxID: ${txRef}`,
+        })
+        .eq("id", order.id);
 
       return NextResponse.json({
         success: true,
         orderId: order.id,
         orderCode: order.order_code,
-        qrDataUrl: qrisRes.qrUrl,
+        qrDataUrl: qrisRes.qrImageUrl || "",
+        simulatorQrUrl: qrisRes.simulatorQrUrl || "",
         qrString: qrisRes.qrString || "",
-        mayarLink: invoiceRes?.link || null,
-        invoiceId: invoiceRes?.invoiceId || null,
+        transactionId: qrisRes.transactionId || null,
         amount: payload.total,
-        isSandbox: qrisRes.isSandbox,
-        expiresAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+        isSandbox: !qrisRes.isProduction,
+        expiresAt: qrisRes.expiresAtIso || new Date(Date.now() + 15 * 60 * 1000).toISOString(),
       });
     }
 

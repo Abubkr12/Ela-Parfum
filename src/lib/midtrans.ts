@@ -278,3 +278,212 @@ export function isMidtransFailedStatus(transactionStatus?: string): boolean {
     transactionStatus === "failure"
   );
 }
+
+export interface CreateQrisChargeParams {
+  orderId: string;
+  grossAmount: number;
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  itemDetails?: MidtransSnapItem[];
+  expiryMinutes?: number;
+}
+
+export interface MidtransQrisChargeResult {
+  success: boolean;
+  isProduction: boolean;
+  transactionId?: string;
+  orderId?: string;
+  qrImageUrl?: string;
+  simulatorQrUrl?: string;
+  qrString?: string;
+  expiresAtIso?: string;
+  error?: string;
+}
+
+function sanitizeMidtransItemDetails(
+  items: MidtransSnapItem[],
+  grossAmount: number,
+  adjustmentLabel: string
+) {
+  const cleanItems = items.map((item) => ({
+    id: item.id.slice(0, 50),
+    price: Math.round(item.price),
+    quantity: Math.max(1, Math.round(item.quantity)),
+    name: item.name.slice(0, 50),
+  }));
+
+  const itemsSum = cleanItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+
+  if (itemsSum === grossAmount) {
+    return cleanItems;
+  }
+
+  const diff = grossAmount - itemsSum;
+  return [
+    ...cleanItems,
+    {
+      id: "ADJUSTMENT",
+      price: diff,
+      quantity: 1,
+      name: diff >= 0 ? adjustmentLabel : "Diskon",
+    },
+  ];
+}
+
+export async function createMidtransQrisCharge(
+  params: CreateQrisChargeParams
+): Promise<MidtransQrisChargeResult> {
+  const cfg = getMidtransConfig();
+  if (!cfg.serverKey) {
+    return {
+      success: false,
+      isProduction: cfg.isProduction,
+      error: "Midtrans Server Key belum dikonfigurasi pada environment.",
+    };
+  }
+
+  const grossAmount = Math.round(params.grossAmount);
+  const expiryMinutes = params.expiryMinutes ?? 15;
+  const digits = (params.customerPhone || "").replace(/\D/g, "");
+  const validPhone = digits.length >= 10 ? digits : "081384104147";
+
+  const payload: Record<string, unknown> = {
+    payment_type: "qris",
+    transaction_details: {
+      order_id: params.orderId,
+      gross_amount: grossAmount,
+    },
+    qris: {
+      acquirer: "gopay",
+    },
+    custom_expiry: {
+      expiry_duration: expiryMinutes,
+      unit: "minute",
+    },
+    customer_details: {
+      first_name: (params.customerName || "Customer Toko").slice(0, 50),
+      email: params.customerEmail || "kasir@elaparfum.web.id",
+      phone: validPhone,
+    },
+  };
+
+  if (params.itemDetails && params.itemDetails.length > 0) {
+    payload.item_details = sanitizeMidtransItemDetails(
+      params.itemDetails,
+      grossAmount,
+      "Biaya Layanan"
+    );
+  }
+
+  try {
+    const response = await fetch(`${cfg.apiBaseUrl}/v2/charge`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Basic ${encodeBasicAuth(cfg.serverKey)}`,
+      },
+      body: JSON.stringify(payload),
+    });
+
+    const data = (await response.json()) as {
+      status_code?: string;
+      status_message?: string;
+      transaction_id?: string;
+      order_id?: string;
+      qr_string?: string;
+      expiry_time?: string;
+      actions?: Array<{ name?: string; url?: string }>;
+      validation_messages?: string[];
+    };
+
+    const isOkStatus = data.status_code === "201" || data.status_code === "200";
+    if (!response.ok || !isOkStatus) {
+      const msg =
+        data.validation_messages?.join(", ") ||
+        data.status_message ||
+        `HTTP ${response.status}`;
+      return {
+        success: false,
+        isProduction: cfg.isProduction,
+        error: `Midtrans QRIS error: ${msg}`,
+      };
+    }
+
+    const actions = Array.isArray(data.actions) ? data.actions : [];
+    const qrV2Url =
+      actions.find((a) => a.name === "generate-qr-code-v2")?.url || "";
+    const qrV1Url =
+      actions.find((a) => a.name === "generate-qr-code")?.url || "";
+
+    const qrImageUrl = qrV2Url || qrV1Url;
+    const simulatorQrUrl = qrV1Url || qrV2Url;
+    const qrString = data.qr_string || "";
+
+    if (!qrImageUrl && !qrString) {
+      return {
+        success: false,
+        isProduction: cfg.isProduction,
+        error: data.status_message || "Midtrans tidak mengembalikan data QRIS.",
+      };
+    }
+
+    let expiresAtIso = new Date(
+      Date.now() + expiryMinutes * 60 * 1000
+    ).toISOString();
+    if (
+      data.expiry_time &&
+      /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(data.expiry_time)
+    ) {
+      const parsed = new Date(data.expiry_time.replace(" ", "T") + "+07:00");
+      if (!Number.isNaN(parsed.getTime())) {
+        expiresAtIso = parsed.toISOString();
+      }
+    }
+
+    return {
+      success: true,
+      isProduction: cfg.isProduction,
+      transactionId: data.transaction_id,
+      orderId: data.order_id || params.orderId,
+      qrImageUrl,
+      simulatorQrUrl,
+      qrString,
+      expiresAtIso,
+    };
+  } catch (err: any) {
+    return {
+      success: false,
+      isProduction: cfg.isProduction,
+      error: err?.message || "Gagal menghubungi Midtrans Core API QRIS.",
+    };
+  }
+}
+
+export async function cancelMidtransTransaction(
+  midtransOrderId: string
+): Promise<boolean> {
+  try {
+    const cfg = getMidtransConfig();
+    if (!cfg.serverKey || !midtransOrderId) return false;
+
+    const response = await fetch(
+      `${cfg.apiBaseUrl}/v2/${encodeURIComponent(midtransOrderId)}/cancel`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+          Authorization: `Basic ${encodeBasicAuth(cfg.serverKey)}`,
+        },
+      }
+    );
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

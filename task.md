@@ -15,6 +15,10 @@
 - [ ] **Fitur Geofencing Tunai:** Implementasi radius 50m berbasis koordinat Google Maps untuk aktivasi pembayaran tunai di toko.
 
 ## Arsip
+- [x] **Migrasi QRIS Kasir POS (`cashier.elaparfum.web.id`) dari Mayar ke Midtrans Core API QRIS (`v2/charge`):**
+  - [x] Penambahan `createMidtransQrisCharge` & `cancelMidtransTransaction` di `src/lib/midtrans.ts` dengan dukungan ASPI QR (`generate-qr-code-v2`) dan fallback URL Simulator Midtrans.
+  - [x] Peningkatan `fulfillPaidOrder` (`src/lib/order-fulfillment.ts`) dengan klaim atomik anti race-condition serta dukungan order POS (`status: completed`, preservasi `payment_method: QRIS`, tanpa trigger Biteship).
+  - [x] Migrasi `/api/kasir/order`, `src/app/kasir/actions.ts`, `KasirPaymentModal.tsx`, `KasirPosClient.tsx`, dan label filter/omzet Admin Kasir ke Midtrans QRIS (termasuk tombol Salin URL & Buka Simulator Midtrans + cancel order di Sandbox).
 - [x] **Refinement Responsive Mobile View, Aksesibilitas & Cetak Thermal Kasir POS (`cashier.elaparfum.web.id`) tanpa Mengubah Desktop:**
   - [x] **4-State Responsive Layout (`kasir.css`):** Menerapkan reflow adaptif (`<=349px` single-col, `350-639px` 2-col phone + bottom cart bar + bottom sheet modal & bill, `640-1023px` tablet grid + side drawer bill, `>=1024px` desktop split view tidak berubah). Menjamin zero horizontal overflow hingga viewport `320px` dan meng-unlock scroll saat keyboard virtual mobile mengecilkan tinggi layar.
   - [x] **Komponen Kasir & Modal (`KasirPosClient`, `KasirMixModal`, `KasirPaymentModal`, `KasirReceiptModal`, `login/page.tsx`):** Memperbaiki kontras WCAG AA (`>= 4.5:1` teks, `>= 3.0:1` border kontrol) pada Dark & Light mode, target sentuh minimal `44x44px` (`< 1024px` & `pointer: coarse`), input mobile `>= 16px`, fokus trap stack nested modal + navigasi keyboard roving tablist (`ArrowLeft`/`ArrowRight`/`Home`/`End`/`Escape`/`F10`), dan guard polling/abort QRIS serta sinkronisasi stok cabang.

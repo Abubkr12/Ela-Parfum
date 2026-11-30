@@ -2308,13 +2308,23 @@ export default function KasirPosClient({
                       <span
                         style={{
                           fontSize: "0.7rem",
-                          color: "var(--pos-success)",
+                          color:
+                            ord.payment_status === "paid"
+                              ? "var(--pos-success)"
+                              : ord.payment_status === "rejected"
+                                ? "var(--pos-danger)"
+                                : "var(--pos-warn)",
                           display: "block",
                           textTransform: "uppercase",
                           fontWeight: 700,
                         }}
                       >
-                        {ord.payment_method} • Lunas
+                        {ord.payment_method} •{" "}
+                        {ord.payment_status === "paid"
+                          ? "Lunas"
+                          : ord.payment_status === "rejected"
+                            ? "Batal"
+                            : "Menunggu"}
                       </span>
                     </div>
                   </div>

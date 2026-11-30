@@ -3,8 +3,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { deductOrderStock } from "@/lib/stock/refill-stock";
-import { createMayarDynamicQris } from "@/lib/mayar";
-import QRCode from "qrcode";
+import { createMidtransQrisCharge, type MidtransSnapItem } from "@/lib/midtrans";
 
 export interface PosProductItem {
   id: number;
@@ -370,7 +369,7 @@ export async function completePosCashTransaction(
   }
 }
 
-// 2. Generate Inline Dynamic QRIS Mayar
+// 2. Generate Inline Dynamic QRIS Midtrans
 export async function createPosQrisOrder(payload: PosTransactionPayload) {
   try {
     const supabaseAdmin = createAdminClient();
@@ -427,7 +426,7 @@ export async function createPosQrisOrder(payload: PosTransactionPayload) {
         store_id: payload.storeId,
         fulfillment_type: "pickup",
         cashier_name: payload.cashierName,
-        notes: `Transaksi Kasir Toko Cabang #${payload.storeId} [QRIS Mayar Inline]${refillNotes}${bottleNotes}`,
+        notes: `Transaksi Kasir Toko Cabang #${payload.storeId} [QRIS Midtrans]${refillNotes}${bottleNotes}`,
       })
       .select()
       .single();
@@ -451,24 +450,57 @@ export async function createPosQrisOrder(payload: PosTransactionPayload) {
       await supabaseAdmin.from("order_items").insert(orderItemsToInsert);
     }
 
-    // 2. Request Dynamic QRIS ke Mayar API (/hl/v1/qrcode/create)
-    const qrisRes = await createMayarDynamicQris(payload.total);
+    // 2. Request Dynamic QRIS ke Midtrans Core API (/v2/charge, payment_type: "qris")
+    const itemDetails: MidtransSnapItem[] = payload.items.map((item, idx) => ({
+      id: `POS-ITEM-${idx + 1}`,
+      price: Math.round(item.price),
+      quantity: item.quantity,
+      name: item.title,
+    }));
 
-    if (!qrisRes.success || !qrisRes.qrUrl) {
+    const qrisRes = await createMidtransQrisCharge({
+      orderId: order.order_code,
+      grossAmount: payload.total,
+      customerName: payload.customerName,
+      customerPhone: payload.customerPhone,
+      itemDetails,
+      expiryMinutes: 15,
+    });
+
+    if (!qrisRes.success) {
+      await supabaseAdmin
+        .from("orders")
+        .update({
+          status: "cancelled",
+          payment_status: "rejected",
+        })
+        .eq("id", order.id);
+
       return {
-        error: qrisRes.error || "Gagal membuat QRIS Mayar.",
+        error: qrisRes.error || "Gagal membuat QRIS Midtrans.",
       };
     }
+
+    const txRef = qrisRes.transactionId || order.order_code;
+    await supabaseAdmin
+      .from("orders")
+      .update({
+        midtrans_id: txRef,
+        midtrans_url: qrisRes.simulatorQrUrl || qrisRes.qrImageUrl || null,
+        notes: `${order.notes || ""} | MidtransTxID: ${txRef}`,
+      })
+      .eq("id", order.id);
 
     return {
       success: true,
       orderId: order.id,
       orderCode: order.order_code,
       qrString: qrisRes.qrString || "",
-      qrDataUrl: qrisRes.qrUrl,
-      expiredAt: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+      qrDataUrl: qrisRes.qrImageUrl || "",
+      simulatorQrUrl: qrisRes.simulatorQrUrl || "",
+      expiredAt: qrisRes.expiresAtIso || new Date(Date.now() + 15 * 60 * 1000).toISOString(),
       amount: payload.total,
-      isSandbox: qrisRes.isSandbox,
+      isSandbox: !qrisRes.isProduction,
     };
   } catch (err: any) {
     console.error("Error in createPosQrisOrder:", err);

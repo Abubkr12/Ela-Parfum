@@ -58,7 +58,11 @@ export default async function AdminKasirPage({
 
   // Filter Metode Bayar
   if (payment !== "all") {
-    query = query.eq("payment_method", payment);
+    if (payment === "QRIS") {
+      query = query.ilike("payment_method", "%QRIS%");
+    } else {
+      query = query.eq("payment_method", payment);
+    }
   }
 
   // Filter Range Waktu
@@ -324,7 +328,7 @@ export default async function AdminKasirPage({
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span style={{ fontSize: "0.8rem", color: "var(--c-ink-muted)", fontWeight: 600, textTransform: "uppercase" }}>
-              QRIS Mayar & Transfer
+              QRIS Midtrans & Transfer
             </span>
             <div
               style={{
