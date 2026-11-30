@@ -15,6 +15,9 @@
 - [ ] **Fitur Geofencing Tunai:** Implementasi radius 50m berbasis koordinat Google Maps untuk aktivasi pembayaran tunai di toko.
 
 ## Arsip
+- [x] **Hardening Tinggi Modal Mobile Kasir POS (`kasir.css`) Lintas Browser & Viewport Pendek:**
+  - [x] Menambahkan fallback unit `vh` dan `%` di samping `dvh` pada `.pos-root`, `.pos-fallback-screen`, `.pos-login-root`, `.pos-bill-panel`, dan `.pos-modal-card` agar footer modal tidak terpotong pada browser Android/iOS lawas maupun browser dengan bottom navigation bar.
+  - [x] Mengunci tinggi `.pos-modal-overlay` (`height: 100%; overflow: hidden;`), membatasi `.pos-modal-card` mobile ke `min(92%, 92dvh)`, serta memadatkan header/footer modal pada viewport pendek/keyboard aktif (`max-height: 540px`).
 - [x] **Optimasi CPU Middleware Cloudflare Worker (Eliminasi Error 1102) & Pembersihan `wrangler.jsonc`:**
   - [x] Memperketat `config.matcher` pada `src/middleware.ts` untuk melewati file statis, font, `robots.txt`, `sitemap.xml`, dan `manifest.webmanifest`.
   - [x] Mengoptimalkan `updateSession` di `src/lib/supabase/middleware.ts` untuk bypass webhook/public API stateless dan melewati inisialisasi Supabase/`getUser()` saat request tidak membawa auth cookie.
