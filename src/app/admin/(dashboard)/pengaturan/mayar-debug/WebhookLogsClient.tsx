@@ -31,8 +31,8 @@ export default function WebhookLogsClient() {
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
         <div>
-          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-ink)" }}>Mayar Debug (Webhook Logs)</h2>
-          <p style={{ color: "var(--c-ink-dim)" }}>Pantau semua webhook yang masuk dari Mayar untuk kebutuhan integrasi pembayaran.</p>
+          <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-ink)" }}>Webhook Logs (Midtrans & Biteship)</h2>
+          <p style={{ color: "var(--c-ink-dim)" }}>Pantau notifikasi webhook yang masuk dari Midtrans dan Biteship untuk verifikasi pembayaran dan pengiriman.</p>
         </div>
         <button 
           onClick={fetchLogs}
@@ -73,11 +73,26 @@ export default function WebhookLogsClient() {
                   let amount = "";
                   if (log.payload) {
                     const data = log.payload.data || log.payload;
-                    orderCode = data.referenceId || data.reference_id || data.transactionId || orderCode;
-                    if (data.amount) {
-                      amount = `(Rp ${data.amount.toLocaleString('id-ID')})`;
+                    orderCode =
+                      data.order_id ||
+                      data.referenceId ||
+                      data.reference_id ||
+                      data.transaction_id ||
+                      data.transactionId ||
+                      orderCode;
+                    const rawAmount = data.gross_amount
+                      ? Number(data.gross_amount)
+                      : Number(data.amount || 0);
+                    if (rawAmount > 0) {
+                      amount = `(Rp ${Math.round(rawAmount).toLocaleString("id-ID")})`;
                     }
                   }
+                  const evLower = String(log.event_type || "").toLowerCase();
+                  const isSuccessEvent =
+                    evLower.includes("settlement") ||
+                    evLower.includes("capture") ||
+                    evLower.includes("success") ||
+                    evLower.includes("paid");
 
                   return (
                     <tr key={log.id} style={{ borderBottom: "1px solid var(--c-border)" }}>
@@ -90,17 +105,34 @@ export default function WebhookLogsClient() {
                         </div>
                       </td>
                       <td style={{ padding: "16px 20px" }}>
-                        <span style={{ 
-                          display: "inline-block", 
-                          padding: "4px 10px", 
-                          borderRadius: 20, 
-                          fontSize: "0.8rem", 
-                          fontWeight: 600,
-                          background: log.event_type.includes('success') || log.event_type.includes('paid') ? "rgba(34, 197, 94, 0.1)" : "rgba(59, 130, 246, 0.1)",
-                          color: log.event_type.includes('success') || log.event_type.includes('paid') ? "var(--c-teal)" : "var(--c-blue)"
-                        }}>
-                          {log.event_type}
-                        </span>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                          {log.source && (
+                            <span style={{
+                              display: "inline-block",
+                              padding: "3px 8px",
+                              borderRadius: 6,
+                              fontSize: "0.75rem",
+                              fontWeight: 600,
+                              textTransform: "uppercase",
+                              background: "var(--c-surface-2)",
+                              color: "var(--c-ink-dim)",
+                              border: "1px solid var(--c-border)"
+                            }}>
+                              {log.source}
+                            </span>
+                          )}
+                          <span style={{ 
+                            display: "inline-block", 
+                            padding: "4px 10px", 
+                            borderRadius: 20, 
+                            fontSize: "0.8rem", 
+                            fontWeight: 600,
+                            background: isSuccessEvent ? "rgba(34, 197, 94, 0.1)" : "rgba(59, 130, 246, 0.1)",
+                            color: isSuccessEvent ? "var(--c-teal)" : "var(--c-blue)"
+                          }}>
+                            {log.event_type}
+                          </span>
+                        </div>
                       </td>
                       <td style={{ padding: "16px 20px" }}>
                         <div style={{ fontWeight: 500 }}>{orderCode}</div>

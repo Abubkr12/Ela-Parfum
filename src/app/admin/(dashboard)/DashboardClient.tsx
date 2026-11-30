@@ -927,8 +927,10 @@ export default function DashboardClient({ initialData, userName }: DashboardClie
                 gap: 8,
                 fontSize: '0.78rem'
               }}>
-                <span style={{ width: 8, height: 8, borderRadius: '50%', background: data.systemHealth.mayar ? '#10b981' : '#f59e0b' }} />
-                <span style={{ color: 'var(--c-ink)', fontWeight: 500 }}>Mayar Gateway</span>
+                <span style={{ width: 8, height: 8, borderRadius: '50%', background: data.systemHealth.midtrans ? '#10b981' : '#f59e0b' }} />
+                <span style={{ color: 'var(--c-ink)', fontWeight: 500 }}>
+                  Midtrans ({data.systemHealth.midtransMode === 'production' ? 'Live' : 'Sandbox'})
+                </span>
               </div>
 
               <div style={{

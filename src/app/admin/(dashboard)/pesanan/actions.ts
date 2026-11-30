@@ -3,6 +3,12 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import { revalidatePath } from 'next/cache';
 import { deductOrderStock } from '@/lib/stock/refill-stock';
+import {
+  getMidtransTransactionStatus,
+  isMidtransFailedStatus,
+  isMidtransPaidStatus,
+} from '@/lib/midtrans';
+import { fulfillPaidOrder } from '@/lib/order-fulfillment';
 
 const supabaseAdmin = createAdminClient();
 
@@ -161,22 +167,66 @@ export async function markPickupCompleted(payload: string | FormData | number) {
 
 export async function retryWebhook(orderCode: string) {
   try {
-    const url = process.env.NEXT_PUBLIC_APP_URL || (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'http://127.0.0.1:3000');
-    const res = await fetch(`${url}/api/webhooks/mayar`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        event: 'payment.received',
-        data: { referenceId: orderCode, status: 'SUCCESS' }
-      })
-    });
-    
-    if (!res.ok) {
-      return { error: 'Gagal memicu webhook sinkronisasi (Status: ' + res.status + ')' };
+    const { data: order, error: orderErr } = await supabaseAdmin
+      .from('orders')
+      .select('id, order_code, notes, status, payment_status')
+      .eq('order_code', orderCode)
+      .single();
+
+    if (orderErr || !order) {
+      return { error: 'Pesanan tidak ditemukan.' };
     }
-    
-    revalidatePath('/admin/pesanan');
-    return { success: true };
+
+    const attemptMatches = String(order.notes || '').match(
+      /MidtransAttemptID:\s*([A-Z0-9-]+)/gi
+    );
+    const lastAttemptTag = attemptMatches?.[attemptMatches.length - 1];
+    const attemptId = lastAttemptTag
+      ? lastAttemptTag.replace(/MidtransAttemptID:\s*/i, '').trim()
+      : order.order_code;
+
+    let statusRes = await getMidtransTransactionStatus(attemptId);
+    if (!statusRes && attemptId !== order.order_code) {
+      statusRes = await getMidtransTransactionStatus(order.order_code);
+    }
+
+    if (!statusRes) {
+      return {
+        error:
+          'Transaksi belum ditemukan di Midtrans atau pelanggan belum memilih metode bayar.',
+      };
+    }
+
+    if (isMidtransPaidStatus(statusRes.transaction_status, statusRes.fraud_status)) {
+      await fulfillPaidOrder(order.order_code, {
+        paymentMethodLabel: statusRes.payment_type
+          ? `Midtrans (${statusRes.payment_type.toUpperCase()})`
+          : undefined,
+      });
+      revalidatePath('/admin/pesanan');
+      revalidatePath(`/admin/pesanan/${order.id}`);
+      return {
+        success: true,
+        message: 'Pembayaran Lunas terkonfirmasi dari Midtrans & sinkronisasi selesai.',
+      };
+    }
+
+    if (isMidtransFailedStatus(statusRes.transaction_status)) {
+      await supabaseAdmin
+        .from('orders')
+        .update({ payment_status: 'rejected' })
+        .eq('id', order.id)
+        .or('payment_status.is.null,payment_status.neq.paid');
+      revalidatePath('/admin/pesanan');
+      revalidatePath(`/admin/pesanan/${order.id}`);
+      return {
+        error: `Status di Midtrans: ${statusRes.transaction_status}. Pembayaran belum berhasil.`,
+      };
+    }
+
+    return {
+      error: `Status di Midtrans masih '${statusRes.transaction_status}'. Menunggu pembayaran pelanggan.`,
+    };
   } catch (error: any) {
     return { error: 'Terjadi kesalahan sistem: ' + error.message };
   }

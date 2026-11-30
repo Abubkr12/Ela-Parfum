@@ -1,6 +1,7 @@
 "use server";
 
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getMidtransConfig } from "@/lib/midtrans";
 
 export type DashboardKpi = {
   totalRevenueToday: number;
@@ -75,7 +76,8 @@ export type DailyTrendPoint = {
 export type SystemHealthStatus = {
   database: boolean;
   biteship: boolean;
-  mayar: boolean;
+  midtrans: boolean;
+  midtransMode: "sandbox" | "production";
   gemini: boolean;
 };
 
@@ -437,10 +439,12 @@ export async function getDashboardData(): Promise<DashboardData> {
   });
 
   // 8. System Health Checks
+  const midtransCfg = getMidtransConfig();
   const systemHealth: SystemHealthStatus = {
     database: !ordersError,
-    biteship: !!(process.env.BITESHIP_API_KEY || process.env.BITESHIP_SECRET_KEY),
-    mayar: !!(process.env.MAYAR_API_KEY || process.env.MAYAR_SANDBOX_API_KEY),
+    biteship: !!(process.env.BITESHIP_API_KEY || process.env.BITESHIP_SANDBOX_API_KEY || process.env.BITESHIP_SECRET_KEY),
+    midtrans: Boolean(midtransCfg.serverKey),
+    midtransMode: midtransCfg.isProduction ? "production" : "sandbox",
     gemini: !!(process.env.GEMINI_API_KEY || process.env.NEXT_PUBLIC_GEMINI_API_KEY)
   };
 

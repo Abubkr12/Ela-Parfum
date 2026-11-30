@@ -82,35 +82,35 @@ function getLoginUrl() {
 interface KasirPosClientProps {
   initialData?: PosInitialData;
   initialStoreId?: number;
-  mayarDone?: boolean;
-  mayarCode?: string;
+  paymentDone?: boolean;
+  paymentCode?: string;
 }
 
 export default function KasirPosClient({
   initialData,
   initialStoreId,
-  mayarDone,
-  mayarCode,
+  paymentDone,
+  paymentCode,
 }: KasirPosClientProps) {
   const { theme, toggle: toggleTheme } = useTheme();
 
-  // Broadcast Mayar checkout completion across tabs and auto-close popup window.
+  // Broadcast payment completion across tabs and auto-close popup window.
   useEffect(() => {
-    if (mayarDone && mayarCode) {
+    if (paymentDone && paymentCode) {
       try {
         localStorage.removeItem("elaparfum_pos_draft_v1");
       } catch {}
       try {
         localStorage.setItem(
           "elaparfum_pos_paid_broadcast",
-          JSON.stringify({ code: mayarCode, at: Date.now() })
+          JSON.stringify({ code: paymentCode, at: Date.now() })
         );
       } catch {}
       if (typeof window !== "undefined" && window.opener) {
         window.close();
       }
     }
-  }, [mayarDone, mayarCode]);
+  }, [paymentDone, paymentCode]);
 
   const [data, setData] = useState<PosInitialData | null>(initialData || null);
   const [activeStoreId, setActiveStoreId] = useState<number>(initialData?.activeStoreId || initialStoreId || 1);
@@ -835,7 +835,7 @@ export default function KasirPosClient({
     return unifiedCatalog.slice(start, start + itemsPerPage);
   }, [activeCategory, unifiedCatalog, currentPage, itemsPerPage]);
 
-  if (mayarDone) {
+  if (paymentDone) {
     return (
       <main className="pos-fallback-screen pos-root" style={{ height: "auto" }}>
         <h1 className="sr-only">Ela Parfum POS Status Pembayaran</h1>
@@ -880,7 +880,7 @@ export default function KasirPosClient({
               color: "var(--pos-success)",
             }}
           >
-            Pembayaran Mayar Berhasil!
+            Pembayaran Berhasil!
           </h2>
 
           <p
@@ -891,7 +891,7 @@ export default function KasirPosClient({
               margin: "0 0 1.5rem",
             }}
           >
-            Tagihan <strong>{mayarCode || "Transaksi"}</strong> telah terverifikasi lunas di server Mayar dan otomatis disinkronkan ke terminal kasir utama.
+            Tagihan <strong>{paymentCode || "Transaksi"}</strong> telah terverifikasi lunas di server Midtrans dan otomatis disinkronkan ke terminal kasir utama.
           </p>
 
           <button

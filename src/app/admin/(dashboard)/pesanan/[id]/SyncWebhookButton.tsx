@@ -11,14 +11,14 @@ export function SyncWebhookButton({ orderCode }: { orderCode: string }) {
   const handleSync = async () => {
     try {
       setLoading(true);
-      toast.loading("Memicu sinkronisasi Mayar & Biteship...");
+      toast.loading("Memeriksa status Midtrans & sinkronisasi Biteship...");
       const result = await retryWebhook(orderCode);
       if (result?.error) {
         toast.dismiss();
         toast.error(result.error);
       } else {
         toast.dismiss();
-        toast.success("Berhasil sinkronisasi. Cek status terbaru.");
+        toast.success(result?.message || "Berhasil sinkronisasi. Cek status terbaru.");
       }
     } catch (err: any) {
       toast.dismiss();
@@ -36,7 +36,7 @@ export function SyncWebhookButton({ orderCode }: { orderCode: string }) {
       style={{ width: "100%", justifyContent: "center", padding: "12px", gap: "8px" }}
     >
       <RefreshCw size={16} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} />
-      {loading ? "Menyinkronkan..." : "Sync Pembayaran Mayar & Resi Biteship"}
+      {loading ? "Menyinkronkan..." : "Sync Pembayaran Midtrans & Resi Biteship"}
     </button>
   );
 }

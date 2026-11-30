@@ -1,8 +1,8 @@
 import WebhookLogsClient from "./WebhookLogsClient";
 
 export const metadata = {
-  title: "Mayar Debug | Admin Ela Parfum",
-  description: "Pantau log webhook dari Mayar",
+  title: "Webhook Logs | Admin Ela Parfum",
+  description: "Pantau log webhook masuk dari Midtrans dan Biteship",
 };
 
 export default function MayarDebugPage() {

@@ -15,6 +15,11 @@
 - [ ] **Fitur Geofencing Tunai:** Implementasi radius 50m berbasis koordinat Google Maps untuk aktivasi pembayaran tunai di toko.
 
 ## Arsip
+- [x] **Penuntasan Migrasi Pembayaran ke Midtrans di Admin Dashboard & Kasir POS:**
+  - [x] Pembersihan residu Mayar pada splash redirect `KasirPosClient.tsx` & `kasir/page.tsx` (`paymentDone`/`paymentCode`).
+  - [x] Migrasi indikator *System Health* Admin (`admin/(dashboard)/actions.ts`, `DashboardClient.tsx`) ke status live `Midtrans (Sandbox/Live)`.
+  - [x] Migrasi tombol sinkronisasi pesanan Admin (`SyncWebhookButton.tsx`, `admin/(dashboard)/pesanan/actions.ts`) ke rekonsiliasi langsung Midtrans Core API `/v2/{order_id}/status` + `fulfillPaidOrder`.
+  - [x] Pembaruan panel *Webhook Logs* (`layout.tsx`, `WebhookLogsClient.tsx`) untuk memantau payload Midtrans (`order_id`, `gross_amount`, `settlement`) dan Biteship.
 - [x] **Migrasi QRIS Kasir POS (`cashier.elaparfum.web.id`) dari Mayar ke Midtrans Core API QRIS (`v2/charge`):**
   - [x] Penambahan `createMidtransQrisCharge` & `cancelMidtransTransaction` di `src/lib/midtrans.ts` dengan dukungan ASPI QR (`generate-qr-code-v2`) dan fallback URL Simulator Midtrans.
   - [x] Peningkatan `fulfillPaidOrder` (`src/lib/order-fulfillment.ts`) dengan klaim atomik anti race-condition serta dukungan order POS (`status: completed`, preservasi `payment_method: QRIS`, tanpa trigger Biteship).
