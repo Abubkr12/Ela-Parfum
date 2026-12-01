@@ -237,7 +237,8 @@ export default async function AdminOrdersPage({
       <OrderFilters />
 
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.88rem" }}>
+        <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar pesanan">
+          <table style={{ width: "100%", minWidth: 820, borderCollapse: "collapse", fontSize: "0.88rem" }}>
           <thead>
             <tr style={{ background: "var(--c-surface-2)", borderBottom: "1px solid var(--c-border)", textAlign: "left" }}>
               <th style={{ padding: "14px 16px", color: "var(--c-ink-dim)", fontWeight: 600 }}>ID Pesanan</th>
@@ -294,6 +295,7 @@ export default async function AdminOrdersPage({
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

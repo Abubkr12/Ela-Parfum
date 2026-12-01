@@ -40,10 +40,10 @@ export default function AccountFormClient({ profile }: { profile: any }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+    <form onSubmit={handleSubmit} className="admin-grid-2" style={{ gap: 16 }}>
       {/* Readonly fields */}
-      <div style={{ gridColumn: "1 / -1", display: "flex", gap: 16, marginBottom: 8 }}>
-        <div style={{ flex: 1 }}>
+      <div style={{ gridColumn: "1 / -1", display: "flex", flexWrap: "wrap", gap: 16, marginBottom: 8 }}>
+        <div style={{ flex: "1 1 200px", minWidth: 0 }}>
           <label style={{ display: "block", fontSize: "0.85rem", color: "var(--c-ink-dim)", fontWeight: 500, marginBottom: 8 }}>Alamat Email / Username</label>
           <input type="text" readOnly value={profile.email} style={{ width: "100%", padding: "10px 16px", background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)", color: "var(--c-ink-dim)", opacity: 0.7 }} />
         </div>
@@ -101,7 +101,7 @@ export default function AccountFormClient({ profile }: { profile: any }) {
         <button 
           type="submit" 
           disabled={isSubmitting}
-          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: 200, padding: "12px", background: "var(--c-gold)", color: "#000", border: "none", borderRadius: "var(--r-md)", fontSize: "0.95rem", fontWeight: 600, cursor: isSubmitting ? "not-allowed" : "pointer", opacity: isSubmitting ? 0.7 : 1 }}
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, width: "100%", maxWidth: 220, padding: "12px", background: "var(--c-gold)", color: "#000", border: "none", borderRadius: "var(--r-md)", fontSize: "0.95rem", fontWeight: 600, cursor: isSubmitting ? "not-allowed" : "pointer", opacity: isSubmitting ? 0.7 : 1 }}
         >
           <Save size={18} /> {isSubmitting ? "Menyimpan..." : "Simpan Profil"}
         </button>

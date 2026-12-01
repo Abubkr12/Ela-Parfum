@@ -57,7 +57,7 @@ export default function VoucherClient({ initialVouchers }: { initialVouchers: an
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+      <div className="admin-page-header" style={{ marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--c-ink)" }}>Voucher & Diskon</h1>
           <p style={{ color: "var(--c-ink-muted)", fontSize: "0.9rem" }}>Kelola kode promo dan gratis ongkir untuk pelanggan.</p>
@@ -68,8 +68,8 @@ export default function VoucherClient({ initialVouchers }: { initialVouchers: an
         </button>
       </div>
 
-      <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", overflow: "hidden" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+      <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar voucher diskon" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)" }}>
+        <table style={{ width: "100%", minWidth: 740, borderCollapse: "collapse" }}>
           <thead>
             <tr style={{ background: "var(--c-surface-2)", borderBottom: "1px solid var(--c-border)", textAlign: "left" }}>
               <th style={{ padding: "12px 16px", fontSize: "0.8rem", color: "var(--c-ink-muted)", fontWeight: 500 }}>KODE & NAMA</th>

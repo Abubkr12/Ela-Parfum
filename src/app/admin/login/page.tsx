@@ -24,7 +24,8 @@ function AdminLoginForm() {
 
   return (
     <main style={{ 
-      minHeight: "100vh", 
+      minHeight: "100dvh", 
+      padding: "16px",
       width: "100%",
       display: "flex", 
       alignItems: "center", 
@@ -49,7 +50,7 @@ function AdminLoginForm() {
         background: "var(--bg-color)",
         border: "1px solid var(--c-border)",
         borderRadius: "var(--r-xl)",
-        padding: "48px 40px",
+        padding: "clamp(24px, 5vw, 48px) clamp(20px, 5vw, 40px)",
         display: "flex",
         flexDirection: "column",
         gap: "32px",

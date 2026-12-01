@@ -670,8 +670,8 @@ export default function BarangClient({
   };
 
   return (
-    <div style={{ padding: "2rem", display: "flex", flexDirection: "column", gap: "2rem", color: "var(--c-ink)" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+    <div className="admin-card-pad" style={{ display: "flex", flexDirection: "column", gap: "2rem", color: "var(--c-ink)" }}>
+      <div className="admin-page-header" style={{ alignItems: "flex-end" }}>
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: "600", marginBottom: "0.5rem" }}>Statistik Barang</h1>
           <p style={{ color: "var(--c-ink-dim)", fontSize: "0.875rem" }}>Pantau pergerakan stok dan barang terlaris di setiap kategori.</p>
@@ -719,7 +719,7 @@ export default function BarangClient({
         padding: "1rem", backgroundColor: "var(--c-surface-1)", 
         borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)"
       }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", flex: "1 1 150px", minWidth: 0 }}>
           <label style={{ fontSize: "0.75rem", color: "var(--c-ink-dim)", textTransform: "uppercase" }}>Toko</label>
           <select 
             value={selectedStore} 
@@ -727,7 +727,7 @@ export default function BarangClient({
             style={{ 
               padding: "0.5rem", borderRadius: "var(--r-sm)", 
               backgroundColor: "var(--c-surface-2)", border: "1px solid var(--c-border)", 
-              color: "var(--c-ink)", outline: "none", minWidth: "150px"
+              color: "var(--c-ink)", outline: "none", width: "100%", minWidth: 0
             }}
           >
             <option value="all">Semua Toko</option>
@@ -737,7 +737,7 @@ export default function BarangClient({
 
         <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
           <label style={{ fontSize: "0.75rem", color: "var(--c-ink-dim)", textTransform: "uppercase" }}>Rentang Waktu</label>
-          <div style={{ display: "flex", gap: "0.5rem" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem" }}>
             {TIME_RANGES.map(range => (
               <button
                 key={range}
@@ -756,7 +756,7 @@ export default function BarangClient({
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem", flex: "1 1 200px", minWidth: 0 }}>
           <label style={{ fontSize: "0.75rem", color: "var(--c-ink-dim)", textTransform: "uppercase" }}>Produk ({activeTab})</label>
           <input 
             list="product-list"
@@ -766,7 +766,7 @@ export default function BarangClient({
             style={{ 
               padding: "0.5rem", borderRadius: "var(--r-sm)", 
               backgroundColor: "var(--c-surface-2)", border: "1px solid var(--c-border)", 
-              color: "var(--c-ink)", outline: "none", minWidth: "200px"
+              color: "var(--c-ink)", outline: "none", width: "100%", minWidth: 0
             }}
           />
           <datalist id="product-list">
@@ -896,8 +896,8 @@ export default function BarangClient({
           </div>
         </div>
 
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left", fontSize: "0.875rem" }}>
+        <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Tabel pergerakan stok barang">
+          <table style={{ width: "100%", minWidth: 640, borderCollapse: "collapse", textAlign: "left", fontSize: "0.875rem" }}>
             <thead>
               <tr style={{ borderBottom: "1px solid var(--c-border)", color: "var(--c-ink-dim)" }}>
                 <th style={{ padding: "1rem 0", fontWeight: "500" }}>Nama Barang</th>

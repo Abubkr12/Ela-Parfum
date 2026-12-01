@@ -219,7 +219,7 @@ export default function StatistikClient({ initialOrders }: { initialOrders: Orde
       </div>
 
       {/* Metrics */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: 16 }}>
         <div style={{ background: "var(--c-surface-1)", padding: 24, borderRadius: "var(--r-md)", border: "1px solid var(--c-border)", display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ width: 48, height: 48, borderRadius: 12, background: "rgba(16, 185, 129, 0.1)", color: "#10b981", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <DollarSign size={24} />
@@ -282,7 +282,7 @@ export default function StatistikClient({ initialOrders }: { initialOrders: Orde
               placeholder="Cari kode / nama..." 
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              style={{ padding: "8px 12px", borderRadius: "var(--r-sm)", border: "1px solid var(--c-border)", background: "var(--bg-color)", color: "var(--c-ink)", fontSize: "0.85rem", width: 200 }}
+              style={{ padding: "8px 12px", borderRadius: "var(--r-sm)", border: "1px solid var(--c-border)", background: "var(--bg-color)", color: "var(--c-ink)", fontSize: "0.85rem", flex: "1 1 200px", maxWidth: "100%", minWidth: 0 }}
             />
             <select 
               value={statusFilter}
@@ -297,8 +297,8 @@ export default function StatistikClient({ initialOrders }: { initialOrders: Orde
             </select>
           </div>
         </div>
-        <div style={{ overflowX: "auto" }}>
-          <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+        <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Riwayat transaksi statistik">
+          <table style={{ width: "100%", minWidth: 680, borderCollapse: "collapse", textAlign: "left" }}>
             <thead>
               <tr style={{ background: "var(--c-surface-2)" }}>
                 <th style={{ padding: "16px", fontSize: "0.85rem", fontWeight: 600, color: "var(--c-ink-dim)" }}>Tanggal</th>

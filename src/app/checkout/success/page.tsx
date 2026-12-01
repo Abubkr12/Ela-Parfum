@@ -258,15 +258,15 @@ function CheckoutSuccessContent() {
         <div style={{ width: 'min(100%, 800px)', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '32px' }}>
 
           {/* Status Header */}
-          <div style={{ background: 'var(--glass-bg)', padding: '48px 32px', borderRadius: 'var(--r-lg)', border: '1px solid var(--glass-border)', textAlign: 'center' }}>
+          <div className="status-card status-card--hero" style={{ background: 'var(--glass-bg)', borderRadius: 'var(--r-lg)', border: '1px solid var(--glass-border)', textAlign: 'center' }}>
             <div style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: '80px', height: '80px', borderRadius: '50%', background: isPaid ? 'rgba(21, 138, 114, 0.14)' : 'rgba(201, 168, 76, 0.14)', color: isPaid ? 'var(--c-teal)' : 'var(--c-gold)', marginBottom: '24px' }}>
               {isPaid ? <CheckCircle2 size={40} /> : isAutomatedGateway ? <Clock size={40} /> : <CheckCircle2 size={40} />}
             </div>
-            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--c-ink)', marginBottom: '12px' }}>
+            <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.55rem, 4vw, 2rem)', color: 'var(--c-ink)', marginBottom: '12px' }}>
               {isPaid
                 ? 'Pembayaran Berhasil Dikonfirmasi!'
                 : isAutomatedGateway
-                  ? 'Pesanan Tersimpan — Menunggu Pembayaran'
+                  ? 'Pesanan Tersimpan: Menunggu Pembayaran'
                   : 'Pesanan Berhasil Dibuat!'}
             </h1>
             <p style={{ color: 'var(--c-ink-dim)', fontSize: '1rem', maxWidth: '520px', margin: '0 auto', lineHeight: 1.6 }}>
@@ -284,30 +284,28 @@ function CheckoutSuccessContent() {
           </div>
 
           {/* Total Box */}
-          <div style={{ background: 'var(--c-surface-1)', padding: '32px', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-gold)', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+          <div className="status-card" style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-gold)', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
             <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '4px', background: 'var(--c-gold)' }} />
             <p style={{ color: 'var(--c-ink-dim)', fontSize: '0.95rem', marginBottom: '8px', textTransform: 'uppercase', letterSpacing: '1px', fontWeight: 600 }}>Total Pembayaran</p>
-            <h2 style={{
-              fontSize: '3rem',
+            <h2 className="status-total-amount" style={{
               color: 'var(--c-gold)',
               fontWeight: 800,
               margin: '0 0 16px 0',
               fontFamily: 'var(--font-body, "Inter", -apple-system, sans-serif)',
               letterSpacing: '-0.02em',
               fontVariantNumeric: 'tabular-nums',
-              lineHeight: 1.15
             }}>
               {formatRupiah(order.total)}
             </h2>
 
             {!isAutomatedGateway && !isTunai && (
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', background: 'rgba(220, 165, 74, 0.1)', padding: '12px 24px', borderRadius: '100px', color: 'var(--c-gold)', fontSize: '0.9rem' }}>
-                <AlertCircle size={16} />
+              <div className="status-unique-alert">
+                <AlertCircle size={16} style={{ flexShrink: 0 }} />
                 <span>Penting: Transfer <strong>tepat hingga 3 digit terakhir</strong> (Kode Unik) untuk mempercepat verifikasi.</span>
               </div>
             )}
 
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 12, flexWrap: 'wrap', marginTop: 16 }}>
+            <div className="status-btn-group" style={{ marginTop: 16 }}>
               <Link href={`/riwayat-pesanan/invoice/${order.id}`} target="_blank" className="btn btn-outline" style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 24px', borderRadius: 100, border: '1px solid var(--c-gold)', color: 'var(--c-gold)' }}>
                 Lihat Invoice
               </Link>
@@ -328,24 +326,25 @@ function CheckoutSuccessContent() {
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '12px',
+                  flexWrap: 'wrap',
                   border: `1px solid ${isPaid ? 'rgba(34, 197, 94, 0.25)' : 'rgba(201, 168, 76, 0.25)'}`
                 }}>
-                  {isPaid ? <CheckCircle2 size={22} /> : <Clock size={22} />}
+                  {isPaid ? <CheckCircle2 size={22} style={{ flexShrink: 0 }} /> : <Clock size={22} style={{ flexShrink: 0 }} />}
                   <span style={{ fontSize: '0.95rem', fontWeight: 500 }}>
                     {isPaid
                       ? 'Pembayaran lunas terverifikasi otomatis oleh sistem.'
-                      : 'Pembayaran otomatis via Midtrans — klik Cek Status jika Anda sudah menyelesaikan pembayaran.'}
+                      : 'Pembayaran otomatis via Midtrans. Klik Cek Status jika Anda sudah menyelesaikan pembayaran.'}
                   </span>
                 </div>
 
                 {!isPaid && isMidtrans && (
-                  <div style={{ display: 'flex', gap: 12, width: '100%', flexWrap: 'wrap' }}>
+                  <div className="status-btn-group" style={{ width: '100%' }}>
                     <button
                       type="button"
                       onClick={handleManualSync}
                       disabled={syncing || retrying}
                       className="btn btn-outline"
-                      style={{ flex: 1, minWidth: 200, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 8, padding: '14px', borderRadius: 100, border: '1px solid var(--c-gold)', color: 'var(--c-gold)', background: 'transparent', cursor: 'pointer' }}
+                      style={{ flex: 1, minWidth: 0, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 8, padding: '14px', borderRadius: 100, border: '1px solid var(--c-gold)', color: 'var(--c-gold)', background: 'transparent', cursor: 'pointer', height: 'auto', minHeight: 48 }}
                     >
                       {syncing ? <Loader2 className="animate-spin" size={18} /> : <RefreshCw size={18} />}
                       Cek Status Pembayaran
@@ -355,7 +354,7 @@ function CheckoutSuccessContent() {
                       onClick={handleContinuePayment}
                       disabled={syncing || retrying}
                       className="btn btn-primary"
-                      style={{ flex: 1, minWidth: 200, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 8, padding: '14px', borderRadius: 100, fontWeight: 600 }}
+                      style={{ flex: 1, minWidth: 0, display: 'inline-flex', justifyContent: 'center', alignItems: 'center', gap: 8, padding: '14px', borderRadius: 100, fontWeight: 600, height: 'auto', minHeight: 48 }}
                     >
                       {retrying ? <Loader2 className="animate-spin" size={18} /> : null}
                       Bayar / Lanjutkan Pembayaran
@@ -406,9 +405,9 @@ function CheckoutSuccessContent() {
             </div>
           ) : !isAutomatedGateway ? (
             <>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '24px' }}>
+              <div className="status-bank-grid">
                 {/* Transfer Bank */}
-                <div style={{ background: 'var(--c-surface-1)', padding: '32px', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)' }}>
+                <div className="status-card" style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)' }}>
                   <h3 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--c-ink)', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', background: 'var(--c-surface-2)', borderRadius: '50%', fontSize: '0.9rem' }}>1</span>
                     Transfer Bank
@@ -420,7 +419,7 @@ function CheckoutSuccessContent() {
                           <div style={{ fontWeight: 700, color: 'var(--c-ink)', fontSize: '1.1rem', marginBottom: '8px' }}>{method.bank_name}</div>
                           <div style={{ color: 'var(--c-ink-dim)', fontSize: '0.9rem', marginBottom: '4px' }}>No. Rekening:</div>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'var(--c-surface-2)', padding: '12px', borderRadius: 'var(--r-sm)', marginBottom: '8px' }}>
-                            <span style={{ fontSize: '1.2rem', fontFamily: 'monospace', color: 'var(--c-ink)', fontWeight: 600 }}>{method.account_number}</span>
+                            <span style={{ fontSize: '1.1rem', fontFamily: 'monospace', color: 'var(--c-ink)', fontWeight: 600, wordBreak: 'break-all' }}>{method.account_number}</span>
                           </div>
                           <div style={{ color: 'var(--c-ink-dim)', fontSize: '0.9rem' }}>a.n. <strong style={{ color: 'var(--c-ink)' }}>{method.account_name}</strong></div>
                         </div>
@@ -432,7 +431,7 @@ function CheckoutSuccessContent() {
                 </div>
 
                 {/* QRIS */}
-                <div style={{ background: 'var(--c-surface-1)', padding: '32px', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)' }}>
+                <div className="status-card" style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)' }}>
                   <h3 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--c-ink)', marginBottom: '24px', display: 'flex', alignItems: 'center', gap: '12px' }}>
                     <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: '32px', height: '32px', background: 'var(--c-surface-2)', borderRadius: '50%', fontSize: '0.9rem' }}>Atau</span>
                     Scan QRIS
@@ -457,7 +456,7 @@ function CheckoutSuccessContent() {
               </div>
 
               {/* Upload Action */}
-              <div id="upload-section" style={{ background: 'var(--c-surface-1)', padding: '40px 32px', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)', textAlign: 'center', marginTop: '16px' }}>
+              <div id="upload-section" className="status-card" style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)', textAlign: 'center', marginTop: '16px' }}>
                 {uploaded ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                     <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(34, 197, 94, 0.1)', color: 'var(--c-teal)', display: 'grid', placeItems: 'center', marginBottom: 20 }}>
@@ -467,7 +466,7 @@ function CheckoutSuccessContent() {
                     <p style={{ color: 'var(--c-ink-dim)', fontSize: '1rem', maxWidth: '500px', marginBottom: 32 }}>
                       Terima kasih, pembayaran Anda sedang diproses. Status pesanan diubah menjadi Menunggu Konfirmasi.
                     </p>
-                    <div style={{ display: 'flex', gap: 16 }}>
+                    <div className="status-btn-group">
                       <Link href="/riwayat-pesanan" className="btn btn-primary" style={{ padding: '0 32px', height: '48px', borderRadius: 100, display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}>
                         Lihat Pesanan Saya
                       </Link>

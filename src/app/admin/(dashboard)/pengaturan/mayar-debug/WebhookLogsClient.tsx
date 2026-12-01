@@ -29,7 +29,7 @@ export default function WebhookLogsClient() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div className="admin-page-header">
         <div>
           <h2 style={{ fontSize: "1.5rem", fontWeight: 700, color: "var(--c-ink)" }}>Webhook Logs (Midtrans & Biteship)</h2>
           <p style={{ color: "var(--c-ink-dim)" }}>Pantau notifikasi webhook yang masuk dari Midtrans dan Biteship untuk verifikasi pembayaran dan pengiriman.</p>
@@ -57,8 +57,8 @@ export default function WebhookLogsClient() {
             <p>Belum ada data webhook masuk.</p>
           </div>
         ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.95rem" }}>
+          <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Log webhook Mayar">
+            <table style={{ width: "100%", minWidth: 680, borderCollapse: "collapse", fontSize: "0.95rem" }}>
               <thead>
                 <tr style={{ background: "var(--c-surface-2)", borderBottom: "1px solid var(--c-border)", textAlign: "left" }}>
                   <th style={{ padding: "16px 20px", fontWeight: 600, color: "var(--c-ink)" }}>Waktu</th>
@@ -178,7 +178,7 @@ export default function WebhookLogsClient() {
             flexDirection: "column",
             boxShadow: "0 10px 40px rgba(0,0,0,0.1)"
           }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "20px 24px", borderBottom: "1px solid var(--c-border)" }}>
+            <div className="admin-modal-header" style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--c-border)" }}>
               <h3 style={{ fontSize: "1.1rem", fontWeight: 600 }}>Detail Webhook: {selectedLog.event_type}</h3>
               <button 
                 onClick={() => setSelectedLog(null)}

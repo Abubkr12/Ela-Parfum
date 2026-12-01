@@ -146,10 +146,10 @@ export default function DashboardClient({ initialData, userName }: DashboardClie
         gap: 16
       }}>
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 6 }}>
             <h1 style={{
               fontFamily: 'var(--font-display)',
-              fontSize: '2.1rem',
+              fontSize: 'clamp(1.6rem, 4vw, 2.1rem)',
               color: 'var(--c-ink)',
               fontWeight: 500,
               margin: 0,
@@ -179,8 +179,8 @@ export default function DashboardClient({ initialData, userName }: DashboardClie
         </div>
 
         {/* Sync Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
             <span style={{ fontSize: '0.75rem', color: 'var(--c-ink-muted)' }}>Auto-sync 60 dtk</span>
             <span style={{ fontSize: '0.8rem', color: 'var(--c-ink-dim)', fontWeight: 500 }}>{timeAgoText}</span>
           </div>
@@ -522,18 +522,17 @@ export default function DashboardClient({ initialData, userName }: DashboardClie
       {/* 4. Main Operational Layout (Two Columns) */}
       <div style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 320px), 1fr))',
         gap: 24,
         alignItems: 'start'
       }}>
         {/* LEFT COLUMN: Trend Chart + Recent Orders Stream */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 24, flex: 2, minWidth: 0 }}>
           {/* 4a. Trend Chart Card */}
-          <div style={{
+          <div className="admin-card-pad" style={{
             background: 'var(--c-surface-1)',
             border: '1px solid var(--c-border)',
-            borderRadius: 'var(--r-lg)',
-            padding: 24
+            borderRadius: 'var(--r-lg)'
           }}>
             <div style={{ marginBottom: 16 }}>
               <h2 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--c-ink)', margin: 0 }}>
@@ -547,13 +546,12 @@ export default function DashboardClient({ initialData, userName }: DashboardClie
           </div>
 
           {/* 4b. Live Recent Orders Stream */}
-          <div style={{
+          <div className="admin-card-pad" style={{
             background: 'var(--c-surface-1)',
             border: '1px solid var(--c-border)',
-            borderRadius: 'var(--r-lg)',
-            padding: 24
+            borderRadius: 'var(--r-lg)'
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
               <div>
                 <h2 style={{ fontSize: '1.15rem', fontWeight: 600, color: 'var(--c-ink)', margin: 0 }}>
                   Pesanan Masuk Terbaru
@@ -579,8 +577,8 @@ export default function DashboardClient({ initialData, userName }: DashboardClie
             </div>
 
             {/* Orders Table */}
-            <div style={{ overflowX: 'auto' }}>
-              <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
+            <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Pesanan masuk terbaru">
+              <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse', fontSize: '0.88rem' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--c-border)', textAlign: 'left' }}>
                     <th style={{ padding: '12px 10px', color: 'var(--c-ink-muted)', fontWeight: 500 }}>ID Pesanan</th>
@@ -674,15 +672,14 @@ export default function DashboardClient({ initialData, userName }: DashboardClie
         </div>
 
         {/* RIGHT COLUMN: Critical Stocks (Filtered by Store), Branch Radar & Guidance */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, flex: 1, minWidth: 300 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 24, flex: 1, minWidth: 0 }}>
           {/* 4c. Radar Stok Kritis Multi-Cabang (WITH STORE FILTER!) */}
-          <div style={{
+          <div className="admin-card-pad" style={{
             background: 'var(--c-surface-1)',
             border: '1px solid var(--c-border)',
-            borderRadius: 'var(--r-lg)',
-            padding: 24
+            borderRadius: 'var(--r-lg)'
           }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{
                   width: 32,
@@ -888,7 +885,7 @@ export default function DashboardClient({ initialData, userName }: DashboardClie
               </h3>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+            <div className="admin-grid-2" style={{ gap: 10 }}>
               <div style={{
                 background: 'var(--c-surface-2)',
                 padding: '8px 12px',

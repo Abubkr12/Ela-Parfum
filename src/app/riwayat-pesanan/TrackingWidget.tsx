@@ -50,12 +50,12 @@ export function TrackingWidget({ waybill, courier }: { waybill: string, courier:
 
   return (
     <div style={{ background: 'var(--c-surface-2)', borderRadius: 'var(--r-md)', padding: '16px', border: '1px solid var(--c-border)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '8px', marginBottom: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--c-ink)', fontWeight: 600 }}>
           <Truck size={18} style={{ color: 'var(--c-gold)' }} />
           Lacak Pengiriman
         </div>
-        <div style={{ fontSize: '0.85rem', color: 'var(--c-ink-dim)', background: 'var(--c-surface-1)', padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--c-border)' }}>
+        <div style={{ fontSize: '0.85rem', color: 'var(--c-ink-dim)', background: 'var(--c-surface-1)', padding: '4px 8px', borderRadius: '4px', border: '1px solid var(--c-border)', wordBreak: 'break-word', maxWidth: '100%' }}>
           {courier} - {waybill}
         </div>
       </div>

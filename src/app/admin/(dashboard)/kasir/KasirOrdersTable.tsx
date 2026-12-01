@@ -100,7 +100,8 @@ export default function KasirOrdersTable({ orders }: KasirOrdersTableProps) {
   return (
     <>
       <div className="card" style={{ padding: 0, overflow: "hidden" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.88rem" }}>
+        <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar transaksi kasir POS">
+          <table style={{ width: "100%", minWidth: 780, borderCollapse: "collapse", fontSize: "0.88rem" }}>
           <thead>
             <tr style={{ background: "var(--c-surface-2)", borderBottom: "1px solid var(--c-border)", textAlign: "left" }}>
               <th style={{ padding: "14px 16px", color: "var(--c-ink-dim)", fontWeight: 600 }}>No. Nota POS</th>
@@ -245,6 +246,7 @@ export default function KasirOrdersTable({ orders }: KasirOrdersTableProps) {
             )}
           </tbody>
         </table>
+        </div>
       </div>
 
       {/* Modal Detail & Print Struk */}

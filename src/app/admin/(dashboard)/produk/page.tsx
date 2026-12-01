@@ -16,15 +16,15 @@ export default async function AdminProductsPage() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+      <div className="admin-page-header">
         <div>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "2rem", color: "var(--c-ink)", fontWeight: 400, marginBottom: 8 }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.6rem, 4vw, 2rem)", color: "var(--c-ink)", fontWeight: 400, marginBottom: 8 }}>
             Katalog Produk
           </h1>
           <p style={{ color: "var(--c-ink-dim)" }}>Atur daftar parfum, stok, harga, dan gambar produk.</p>
         </div>
         
-        <Link href="/admin/produk/form" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "var(--c-gold)", color: "#000", fontWeight: 600, borderRadius: "var(--r-md)", transition: "all 0.2s" }}>
+        <Link href="/admin/produk/form" style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", minHeight: 44, background: "var(--c-gold)", color: "#000", fontWeight: 600, borderRadius: "var(--r-md)", transition: "all 0.2s" }}>
           <Plus size={18} /> Tambah Produk
         </Link>
       </div>
@@ -38,7 +38,8 @@ export default async function AdminProductsPage() {
           </div>
         </div>
 
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+        <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar produk parfum">
+        <table style={{ width: "100%", minWidth: 680, borderCollapse: "collapse" }}>
           <thead>
             <tr style={{ background: "var(--glass-bg)", borderBottom: "1px solid var(--c-border)", textAlign: "left", fontSize: "0.85rem", color: "var(--c-ink-muted)", textTransform: "uppercase", letterSpacing: "0.5px" }}>
               <th style={{ padding: "16px 24px", fontWeight: 600, width: 60 }}></th>
@@ -101,6 +102,7 @@ export default async function AdminProductsPage() {
             )}
           </tbody>
         </table>
+        </div>
       </div>
     </div>
   );

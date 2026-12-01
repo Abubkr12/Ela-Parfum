@@ -86,7 +86,7 @@ export default function KasirFilters() {
         </div>
 
         {/* Filter Cabang Toko */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="admin-filter-item">
           <Building2 size={16} style={{ color: "var(--c-gold)" }} />
           <select
             value={storeId}
@@ -114,7 +114,7 @@ export default function KasirFilters() {
         </div>
 
         {/* Filter Metode Pembayaran */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="admin-filter-item">
           <CreditCard size={16} style={{ color: "var(--c-gold)" }} />
           <select
             value={payment}
@@ -142,7 +142,7 @@ export default function KasirFilters() {
         </div>
 
         {/* Filter Rentang Tanggal */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="admin-filter-item">
           <Calendar size={16} style={{ color: "var(--c-gold)" }} />
           <select
             value={range}

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { addAddress } from '../actions';
 import { toast } from 'sonner';
+import { MapPin } from 'lucide-react';
 
 const MapComponent = dynamic(() => import('../../lengkapi/MapComponent'), { ssr: false });
 
@@ -83,12 +84,12 @@ export default function TambahAlamatWizard() {
       <div style={{ background: 'var(--glass-bg)', width: '100%', maxWidth: '600px', borderRadius: 'var(--r-lg)', border: '1px solid var(--glass-border)', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
         
         {/* Header */}
-        <div style={{ background: 'var(--c-gold-dim)', padding: '24px 32px', borderTopLeftRadius: 'calc(var(--r-lg) - 1px)', borderTopRightRadius: 'calc(var(--r-lg) - 1px)', borderBottom: '1px solid var(--c-gold-glow)' }}>
+        <div className="account-panel" style={{ background: 'var(--c-gold-dim)', borderRadius: '0', borderTopLeftRadius: 'calc(var(--r-lg) - 1px)', borderTopRightRadius: 'calc(var(--r-lg) - 1px)', border: 'none', borderBottom: '1px solid var(--c-gold-glow)' }}>
           <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.6rem', color: 'var(--c-gold-light)', margin: 0 }}>Tambah Buku Alamat</h2>
           <p style={{ color: 'var(--c-ink-muted)', fontSize: '0.9rem', marginTop: '4px' }}>Simpan lokasi pengiriman untuk proses Checkout yang lebih cepat.</p>
         </div>
 
-        <div style={{ padding: '32px' }}>
+        <div className="account-panel" style={{ border: 'none', background: 'transparent' }}>
           {/* Progress Bar */}
           <div style={{ display: 'flex', alignItems: 'center', marginBottom: '32px' }}>
             <div style={{ width: '32px', height: '32px', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 'bold', background: step >= 1 ? 'var(--c-gold)' : 'var(--c-surface-1)', color: step >= 1 ? '#fff' : 'var(--c-ink-dim)', border: step >= 1 ? 'none' : '1px solid var(--c-border)' }}>1</div>
@@ -148,7 +149,7 @@ export default function TambahAlamatWizard() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
               <h3 style={{ fontSize: '1.2rem', color: 'var(--c-ink)', borderBottom: '1px solid var(--c-border)', paddingBottom: '8px', marginBottom: '8px' }}>Detail Kontak & Lokasi</h3>
               
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+              <div className="customer-form-grid-2">
                 <div>
                   <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--c-ink-dim)', marginBottom: '8px' }}>Label Alamat</label>
                   <input type="text" className="input-field" style={{ width: '100%', padding: '12px 16px', background: 'var(--c-surface-1)', border: '1px solid var(--c-border)', borderRadius: 'var(--r-md)', color: 'var(--c-ink)' }} placeholder="Misal: Kantor, Rumah Mertua" value={label} onChange={e => setLabel(e.target.value)} />
@@ -170,7 +171,7 @@ export default function TambahAlamatWizard() {
               </div>
 
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: '8px' }}>
                   <div>
                     <label style={{ display: 'block', fontSize: '0.85rem', color: 'var(--c-ink-dim)', marginBottom: '4px' }}>Pin Titik Lokasi</label>
                     <p style={{ fontSize: '0.8rem', color: 'var(--c-ink-dim)', fontStyle: 'italic', margin: 0 }}>Klik peta untuk menyesuaikan titik</p>
@@ -194,9 +195,9 @@ export default function TambahAlamatWizard() {
                         toast.error('Browser Anda tidak mendukung deteksi lokasi.');
                       }
                     }}
-                    style={{ background: 'var(--c-gold)', color: '#fff', border: 'none', padding: '6px 12px', borderRadius: 'var(--r-sm)', fontSize: '0.8rem', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    style={{ background: 'var(--c-gold)', color: '#fff', border: 'none', padding: '8px 12px', minHeight: 40, borderRadius: 'var(--r-sm)', fontSize: '0.8rem', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
                   >
-                    📍 Gunakan Lokasi Saat Ini
+                    <MapPin size={14} aria-hidden="true" /> Gunakan Lokasi Saat Ini
                   </button>
                 </div>
                 
@@ -205,7 +206,7 @@ export default function TambahAlamatWizard() {
                 </div>
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '16px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, marginTop: '16px' }}>
                 <button onClick={() => setStep(1)} className="btn btn-secondary">
                   Kembali
                 </button>

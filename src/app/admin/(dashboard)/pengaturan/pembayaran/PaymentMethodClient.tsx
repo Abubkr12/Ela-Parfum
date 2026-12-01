@@ -31,7 +31,7 @@ export default function PaymentMethodClient({ paymentMethods }: { paymentMethods
 
   return (
     <div style={{ maxWidth: 900, margin: "0 auto" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 32 }}>
+      <div className="admin-page-header" style={{ marginBottom: 32 }}>
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--c-ink)" }}>Metode Pembayaran</h1>
           <p style={{ color: "var(--c-ink-dim)", marginTop: 4 }}>Atur rekening bank dan QRIS untuk transfer manual</p>
@@ -56,12 +56,12 @@ export default function PaymentMethodClient({ paymentMethods }: { paymentMethods
           </div>
         ) : (
           paymentMethods.map((pm) => (
-            <div key={pm.id} style={{ 
-              background: "var(--c-surface-1)", padding: 24, borderRadius: "var(--r-lg)", 
-              border: "1px solid var(--c-border)", display: "flex", alignItems: "center", justifyContent: "space-between",
+            <div key={pm.id} className="admin-card-pad" style={{ 
+              background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", 
+              border: "1px solid var(--c-border)", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16,
               opacity: pm.is_active ? 1 : 0.6
             }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, minWidth: 0, flex: "1 1 240px" }}>
                 <div style={{ 
                   width: 48, height: 48, borderRadius: "50%", background: "var(--glass-bg)", 
                   display: "flex", alignItems: "center", justifyContent: "center", color: "var(--c-gold)" 
@@ -88,7 +88,7 @@ export default function PaymentMethodClient({ paymentMethods }: { paymentMethods
                 </div>
               </div>
 
-              <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
                 <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: "0.9rem", color: "var(--c-ink-dim)" }}>
                   <input 
                     type="checkbox" 

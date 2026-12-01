@@ -129,8 +129,8 @@ export default function VoucherForm({
         boxShadow: "0 24px 48px rgba(0,0,0,0.2), 0 0 0 1px var(--c-border)"
       }}>
         {/* Header */}
-        <div style={{
-          padding: "24px 32px", borderBottom: "1px solid var(--c-border)",
+        <div className="admin-modal-header" style={{
+          borderBottom: "1px solid var(--c-border)",
           display: "flex", alignItems: "center", justifyContent: "space-between",
         }}>
           <div>
@@ -151,7 +151,7 @@ export default function VoucherForm({
         </div>
 
         {/* Body */}
-        <div style={{ padding: "32px", overflowY: "auto", flex: 1, scrollbarWidth: "thin" }}>
+        <div className="admin-modal-body" style={{ overflowY: "auto", flex: 1, scrollbarWidth: "thin" }}>
           {error && (
             <div style={{
               padding: "12px 16px", background: "rgba(225, 29, 72, 0.1)", color: "#e11d48",
@@ -166,7 +166,7 @@ export default function VoucherForm({
           <form id="voucher-form" onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
             
             {/* Grid 2 Columns */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+            <div className="admin-grid-2-wide">
               <div>
                 <Label>Kode Voucher *</Label>
                 <InputWrapper icon={Hash}>
@@ -196,7 +196,7 @@ export default function VoucherForm({
             {/* Discount Type */}
             <div>
               <Label>Tipe Diskon *</Label>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
+              <div className="admin-grid-3">
                 {[
                   { id: "fixed", label: "Nominal", icon: Coins },
                   { id: "percentage", label: "Persentase", icon: Percent },
@@ -223,7 +223,7 @@ export default function VoucherForm({
             </div>
 
             {/* Values */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+            <div className="admin-grid-2-wide">
               <div>
                 <Label>{formData.type === "free_shipping" ? "Maks. Potongan Ongkir *" : "Nilai Diskon *"}</Label>
                 <InputWrapper icon={Tag}>
@@ -278,7 +278,7 @@ export default function VoucherForm({
             </div>
 
             {/* Constraints */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+            <div className="admin-grid-2-wide">
               <div>
                 <Label>Minimal Belanja (Opsional)</Label>
                 <InputWrapper icon={CreditCard}>
@@ -309,7 +309,7 @@ export default function VoucherForm({
             </div>
 
             {/* Dates */}
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+            <div className="admin-grid-2-wide">
               <div>
                 <Label>Berlaku Dari *</Label>
                 <InputWrapper icon={Calendar}>
@@ -369,9 +369,9 @@ export default function VoucherForm({
         </div>
 
         {/* Footer */}
-        <div style={{
-          padding: "20px 32px", borderTop: "1px solid var(--c-border)",
-          display: "flex", justifyContent: "flex-end", gap: 12,
+        <div className="admin-modal-header" style={{
+          borderTop: "1px solid var(--c-border)",
+          display: "flex", justifyContent: "flex-end", gap: 12, flexWrap: "wrap"
         }}>
           <button type="button" onClick={onClose} disabled={loading} style={{ 
             padding: "10px 16px", background: "transparent", border: "1px solid var(--c-border)", 

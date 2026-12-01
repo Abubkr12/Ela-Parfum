@@ -119,7 +119,7 @@ export default function PaymentMethodForm({
     <div className="modal-overlay" onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }}>
       <div className="modal-content animate-fade-up" onClick={(e) => e.stopPropagation()} style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", width: "100%", maxWidth: 640, display: "flex", flexDirection: "column", maxHeight: "90vh", boxShadow: "0 24px 48px rgba(0,0,0,0.2), 0 0 0 1px var(--c-border)" }}>
         {/* Header */}
-        <div style={{ padding: "24px 32px", borderBottom: "1px solid var(--c-border)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+        <div className="admin-modal-header" style={{ borderBottom: "1px solid var(--c-border)", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}>
           <div>
             <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "var(--c-ink)" }}>{paymentMethod ? "Edit Metode Pembayaran" : "Metode Pembayaran Baru"}</h2>
             <p style={{ fontSize: "0.85rem", color: "var(--c-ink-muted)", marginTop: 4 }}>Atur rincian rekening untuk transfer pelanggan</p>
@@ -128,7 +128,7 @@ export default function PaymentMethodForm({
         </div>
 
         {/* Body */}
-        <div style={{ padding: "32px", overflowY: "auto", flex: 1, scrollbarWidth: "thin" }}>
+        <div className="admin-modal-body" style={{ overflowY: "auto", flex: 1, scrollbarWidth: "thin" }}>
           {error && (
             <div style={{ padding: "12px 16px", background: "rgba(225, 29, 72, 0.1)", color: "#e11d48", borderRadius: "var(--r-md)", marginBottom: 24, fontSize: "0.85rem", border: "1px solid rgba(225, 29, 72, 0.2)", display: "flex", alignItems: "center", gap: 8 }}><X size={16} />{error}</div>
           )}
@@ -138,7 +138,7 @@ export default function PaymentMethodForm({
             {/* Tipe Pembayaran */}
             <div>
               <Label>Tipe Metode Pembayaran *</Label>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div className="admin-grid-2" style={{ gap: 12 }}>
                 {[
                   { id: "bank_transfer", label: "Transfer Bank", icon: CreditCard },
                   { id: "qris", label: "QRIS Statis", icon: QrCode },
@@ -163,7 +163,7 @@ export default function PaymentMethodForm({
             </div>
 
             {formData.type === "bank_transfer" && (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
+              <div className="admin-grid-2-wide" style={{ gap: 20 }}>
                 <div>
                   <Label>Nomor Rekening *</Label>
                   <InputWrapper icon={Hash}>
@@ -226,7 +226,7 @@ export default function PaymentMethodForm({
         </div>
 
         {/* Footer */}
-        <div style={{ padding: "20px 32px", borderTop: "1px solid var(--c-border)", display: "flex", justifyContent: "flex-end", gap: 12, background: "var(--bg-color)", borderRadius: "0 0 var(--r-lg) var(--r-lg)" }}>
+        <div className="admin-modal-header" style={{ borderTop: "1px solid var(--c-border)", display: "flex", flexWrap: "wrap", justifyContent: "flex-end", gap: 12, background: "var(--bg-color)", borderRadius: "0 0 var(--r-lg) var(--r-lg)" }}>
           <button type="button" onClick={onClose} style={{ padding: "10px 20px", borderRadius: "var(--r-md)", border: "1px solid var(--c-border)", background: "var(--c-surface-1)", color: "var(--c-ink)", fontWeight: 500, cursor: "pointer" }}>Batal</button>
           <button type="submit" form="payment-form" disabled={loading} style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", borderRadius: "var(--r-md)", border: "none", background: "var(--c-gold)", color: "#000", fontWeight: 600, cursor: loading ? "not-allowed" : "pointer", opacity: loading ? 0.7 : 1 }}>
             <Save size={18} />

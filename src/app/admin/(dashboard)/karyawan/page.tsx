@@ -111,7 +111,7 @@ export default function KaryawanPage() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+      <div className="admin-page-header" style={{ marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: "1.5rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 4 }}>Daftar Karyawan & Kasir</h1>
           <p style={{ color: "var(--c-ink-dim)", fontSize: "0.9rem" }}>Kelola hak akses internal dan penugasan kasir cabang toko.</p>
@@ -124,8 +124,8 @@ export default function KaryawanPage() {
         </button>
       </div>
 
-      <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)", overflow: "hidden" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+      <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar karyawan" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)" }}>
+        <table style={{ width: "100%", minWidth: 720, borderCollapse: "collapse", textAlign: "left" }}>
           <thead>
             <tr style={{ background: "var(--glass-bg)", borderBottom: "1px solid var(--c-border)" }}>
               <th style={{ padding: "16px", fontSize: "0.85rem", fontWeight: 600, color: "var(--c-ink-dim)" }}>Nama Lengkap</th>
@@ -215,8 +215,8 @@ export default function KaryawanPage() {
 
       {/* Modal Edit Cabang Penugasan */}
       {editingEmp && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110 }}>
-          <div style={{ background: "var(--c-surface-1)", width: "100%", maxWidth: 440, borderRadius: "var(--r-md)", border: "1px solid var(--c-border)", overflow: "hidden" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 110, padding: 16 }}>
+          <div style={{ background: "var(--c-surface-1)", width: "100%", maxWidth: 440, maxHeight: "92dvh", overflowY: "auto", borderRadius: "var(--r-md)", border: "1px solid var(--c-border)" }}>
             <div style={{ padding: "18px 20px", borderBottom: "1px solid var(--c-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                 <Store size={18} color="var(--c-gold)" />
@@ -292,8 +292,8 @@ export default function KaryawanPage() {
 
       {/* Modal Tambah Pegawai */}
       {showAddModal && (
-        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100 }}>
-          <div style={{ background: "var(--c-surface-1)", width: "100%", maxWidth: 500, borderRadius: "var(--r-md)", border: "1px solid var(--c-border)", overflow: "hidden" }}>
+        <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.5)", backdropFilter: "blur(4px)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100, padding: 16 }}>
+          <div style={{ background: "var(--c-surface-1)", width: "100%", maxWidth: 500, maxHeight: "92dvh", overflowY: "auto", borderRadius: "var(--r-md)", border: "1px solid var(--c-border)" }}>
             <div style={{ padding: "20px 24px", borderBottom: "1px solid var(--c-border)", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <h2 style={{ fontSize: "1.25rem", fontWeight: 600, color: "var(--c-ink)" }}>Tambah Pegawai & Kasir Baru</h2>
               <button onClick={() => setShowAddModal(false)} style={{ background: "transparent", border: "none", color: "var(--c-ink-dim)", cursor: "pointer", fontSize: "1.5rem", lineHeight: 1 }}>&times;</button>

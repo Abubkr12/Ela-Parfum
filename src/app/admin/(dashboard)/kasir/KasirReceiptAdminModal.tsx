@@ -335,12 +335,11 @@ export default function KasirReceiptAdminModal({ order, onClose }: KasirReceiptA
 
         {/* Modal Actions */}
         <div
+          className="admin-grid-2"
           style={{
             padding: "1.1rem 1.25rem",
             backgroundColor: "rgba(0, 0, 0, 0.4)",
             borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
             gap: "0.75rem",
           }}
         >

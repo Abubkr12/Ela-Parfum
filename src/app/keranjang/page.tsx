@@ -74,9 +74,9 @@ export default function KeranjangPage() {
             </Link>
           </div>
         ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32, alignItems: "start" }}>
+          <div className="cart-layout">
             {/* Left — Cart items */}
-            <div>
+            <div style={{ minWidth: 0 }}>
               <div style={{
                 display: "flex", justifyContent: "space-between", alignItems: "center",
                 marginBottom: 16,
@@ -102,12 +102,8 @@ export default function KeranjangPage() {
                   return (
                     <div
                       key={itemKey}
+                      className="cart-item-row"
                       style={{
-                        display: "grid",
-                        gridTemplateColumns: "70px 1fr auto auto auto",
-                        gap: 16,
-                        alignItems: "center",
-                        padding: 16,
                         background: "var(--c-surface-1)",
                         border: isRefill ? "1px solid rgba(234, 179, 8, 0.3)" : "1px solid var(--c-border)",
                         borderRadius: "var(--r-md)",
@@ -117,6 +113,7 @@ export default function KeranjangPage() {
                       {/* Thumbnail */}
                       {item.imageUrl ? (
                         <div
+                          className="cart-item-thumb"
                           style={{
                             width: 70,
                             height: 70,
@@ -137,6 +134,7 @@ export default function KeranjangPage() {
                         </div>
                       ) : isRefill ? (
                         <div
+                          className="cart-item-thumb"
                           style={{
                             width: 70,
                             height: 70,
@@ -154,6 +152,7 @@ export default function KeranjangPage() {
                       ) : (
                         <Link
                           href={`/parfum/${item.perfumeSlug || ""}`}
+                          className="cart-item-thumb"
                           style={{
                             width: 70,
                             height: 70,
@@ -169,7 +168,7 @@ export default function KeranjangPage() {
                       )}
 
                       {/* Info */}
-                      <div style={{ minWidth: 0 }}>
+                      <div className="cart-item-info" style={{ minWidth: 0 }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 2 }}>
                           {isRefill ? (
                             <span
@@ -246,6 +245,7 @@ export default function KeranjangPage() {
 
                       {/* Quantity Stepper */}
                       <div
+                        className="cart-item-qty"
                         style={{
                           display: "flex",
                           alignItems: "center",
@@ -290,14 +290,14 @@ export default function KeranjangPage() {
                       </div>
 
                       {/* Subtotal */}
-                      <div style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--c-gold)", whiteSpace: "nowrap" }}>
+                      <div className="cart-item-subtotal" style={{ fontWeight: 700, fontSize: "0.95rem", color: "var(--c-gold)", whiteSpace: "nowrap" }}>
                         {formatRupiah(item.price * item.quantity)}
                       </div>
 
                       {/* Delete */}
                       <button
                         onClick={() => removeItem(itemKey)}
-                        className="btn-icon btn-icon-sm"
+                        className="btn-icon btn-icon-sm cart-item-remove"
                         style={{ color: "var(--c-ink-dim)" }}
                         aria-label={`Hapus ${item.perfumeName}`}
                       >
@@ -310,7 +310,7 @@ export default function KeranjangPage() {
             </div>
 
             {/* Right — Summary */}
-            <div style={{ position: "sticky", top: 100 }}>
+            <div className="cart-summary">
               <div style={{
                 background: "var(--c-surface-1)",
                 border: "1px solid var(--c-border)",

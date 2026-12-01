@@ -74,12 +74,12 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
         </p>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 350px", gap: 32, alignItems: "start" }}>
+      <div className="admin-split-350">
         
         {/* Left Column */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24, minWidth: 0 }}>
           {/* Order Items */}
-          <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", padding: 24 }}>
+          <div className="admin-card-pad" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)" }}>
             <h2 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 20 }}>
               <Package size={18} style={{ color: "var(--c-gold)" }} />
               Daftar Produk
@@ -87,8 +87,8 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
             
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {items?.map((item: any) => (
-                <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: 16, borderBottom: "1px solid var(--c-border)" }}>
-                  <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                <div key={item.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, paddingBottom: 16, borderBottom: "1px solid var(--c-border)" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 16, minWidth: 0 }}>
                     <div style={{ position: "relative", width: 56, height: 56, borderRadius: "var(--r-md)", overflow: "hidden", background: "var(--c-surface-2)", border: "1px solid var(--c-border)", flexShrink: 0 }}>
                       {item.perfumes?.image_url ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -115,24 +115,24 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
             </div>
 
             <div style={{ marginTop: 24, display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-end" }}>
-              <div style={{ display: "flex", width: 300, justifyContent: "space-between", fontSize: "0.9rem", color: "var(--c-ink-muted)" }}>
+              <div style={{ display: "flex", width: "100%", maxWidth: 300, justifyContent: "space-between", gap: 12, fontSize: "0.9rem", color: "var(--c-ink-muted)" }}>
                 <span>Subtotal</span>
-                <span>{formatRupiah(order.subtotal)}</span>
+                <span style={{ whiteSpace: "nowrap" }}>{formatRupiah(order.subtotal)}</span>
               </div>
-              <div style={{ display: "flex", width: 300, justifyContent: "space-between", fontSize: "0.9rem", color: "var(--c-ink-muted)" }}>
+              <div style={{ display: "flex", width: "100%", maxWidth: 300, justifyContent: "space-between", gap: 12, fontSize: "0.9rem", color: "var(--c-ink-muted)" }}>
                 <span>Ongkos Kirim {order.courier_name ? `(${order.courier_name})` : ''}</span>
-                <span>{formatRupiah(order.shipping_cost || 0)}</span>
+                <span style={{ whiteSpace: "nowrap" }}>{formatRupiah(order.shipping_cost || 0)}</span>
               </div>
               {order.unique_code > 0 && (
-                <div style={{ display: "flex", width: 300, justifyContent: "space-between", fontSize: "0.9rem", color: "var(--c-ink-muted)" }}>
+                <div style={{ display: "flex", width: "100%", maxWidth: 300, justifyContent: "space-between", gap: 12, fontSize: "0.9rem", color: "var(--c-ink-muted)" }}>
                   <span>Kode Unik</span>
-                  <span style={{ color: "var(--c-gold)" }}>+{order.unique_code}</span>
+                  <span style={{ color: "var(--c-gold)", whiteSpace: "nowrap" }}>+{order.unique_code}</span>
                 </div>
               )}
-              <div style={{ height: 1, width: 300, background: "var(--c-border)", margin: "8px 0" }} />
-              <div style={{ display: "flex", width: 300, justifyContent: "space-between", fontSize: "1.1rem", fontWeight: 600, color: "var(--c-gold)" }}>
+              <div style={{ height: 1, width: "100%", maxWidth: 300, background: "var(--c-border)", margin: "8px 0" }} />
+              <div style={{ display: "flex", width: "100%", maxWidth: 300, justifyContent: "space-between", gap: 12, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-gold)" }}>
                 <span>Total Pembayaran</span>
-                <span>{formatRupiah(order.total)}</span>
+                <span style={{ whiteSpace: "nowrap" }}>{formatRupiah(order.total)}</span>
               </div>
             </div>
           </div>
@@ -234,10 +234,10 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
         </div>
 
         {/* Right Column */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 24, minWidth: 0 }}>
           
           {/* Customer Info */}
-          <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", padding: 24 }}>
+          <div className="admin-card-pad" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)" }}>
             <h2 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 20 }}>
               <User size={18} style={{ color: "var(--c-gold)" }} />
               Informasi Pelanggan
@@ -267,7 +267,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           )}
 
           {/* Fulfillment Card */}
-          <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", padding: 24 }}>
+          <div className="admin-card-pad" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)" }}>
             <h2 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 20 }}>
               {order.fulfillment_type === 'pickup' ? (
                 <>
@@ -303,7 +303,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
               <span style={{ fontWeight: 600, color: "var(--c-ink)" }}>Catatan: </span>{order.notes || "-"}
             </div>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 20 }}>
+            <div className="admin-grid-2" style={{ gap: 12, marginBottom: 20 }}>
               <div style={{ padding: 12, background: "var(--c-surface-2)", borderRadius: "var(--r-md)", border: "1px solid var(--c-border)" }}>
                 <div style={{ fontSize: "0.75rem", color: "var(--c-ink-dim)", marginBottom: 4 }}>Metode Bayar</div>
                 <div style={{ fontSize: "0.85rem", color: "var(--c-ink)", fontWeight: 600 }}>{order.payment_method || "Manual"}</div>

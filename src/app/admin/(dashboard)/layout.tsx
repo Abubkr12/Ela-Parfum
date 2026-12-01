@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Package, LayoutDashboard, Users, Settings, LogOut, MessageCircle, ChevronLeft, TrendingUp, Archive, Store } from "lucide-react";
+import { Package, LayoutDashboard, Users, Settings, LogOut, MessageCircle, ChevronLeft, TrendingUp, Archive, Store, Menu, X } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/lib/supabase/client";
 import "../admin.css";
@@ -16,6 +16,24 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
   const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!isMobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setIsMobileOpen(false);
+        hamburgerRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isMobileOpen]);
+
+  const closeMobileDrawer = () => {
+    setIsMobileOpen(false);
+    hamburgerRef.current?.focus();
+  };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -77,26 +95,40 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   ];
 
   return (
-    <div className="admin-layout" style={{ display: "flex", height: "100vh", overflow: "hidden", background: "var(--bg-color)" }}>
-      {/* Sidebar */}
+    <div className="admin-layout" style={{ display: "flex", overflow: "hidden", background: "var(--bg-color)" }}>
       {/* Mobile Overlay */}
       {isMobileOpen && (
         <div 
           className="pro-sidebar-overlay" 
-          onClick={() => setIsMobileOpen(false)} 
+          onClick={closeMobileDrawer}
+          aria-hidden="true"
         />
       )}
-      <aside className={`pro-sidebar ${isCollapsed ? "collapsed" : ""} ${isMobileOpen ? "mobile-open" : ""}`}>
-        <div className="sidebar-collapser" onClick={() => setIsCollapsed(!isCollapsed)}>
-          <ChevronLeft size={16} />
-        </div>
+      <aside id="admin-sidebar" className={`pro-sidebar ${isCollapsed ? "collapsed" : ""} ${isMobileOpen ? "mobile-open" : ""}`} aria-label="Navigasi Admin">
+        <button
+          type="button"
+          className="sidebar-collapser"
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          aria-label={isCollapsed ? "Perluas sidebar" : "Ciutkan sidebar"}
+          aria-expanded={!isCollapsed}
+        >
+          <ChevronLeft size={16} aria-hidden="true" />
+        </button>
         
         <div className="sidebar-layout">
-          <div className="sidebar-header">
+          <div className="sidebar-header" style={{ justifyContent: "space-between" }}>
             <Link href="/admin" className="pro-sidebar-logo">
               <div className="logo-icon">E</div>
               <h5>Ela Parfum</h5>
             </Link>
+            <button
+              type="button"
+              className="admin-sidebar-close"
+              onClick={closeMobileDrawer}
+              aria-label="Tutup menu navigasi"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
           </div>
 
           <div className="sidebar-content">
@@ -161,20 +193,25 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
       {/* Main Content */}
       <main className="admin-content-wrapper" style={{ flex: 1, display: "flex", flexDirection: "column" }}>
-        <header style={{ height: 72, background: "var(--c-surface-1)", borderBottom: "1px solid var(--c-border)", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 var(--admin-pad-x, 32px)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
+        <header className="admin-header" style={{ height: 72, flexShrink: 0, background: "var(--c-surface-1)", borderBottom: "1px solid var(--c-border)", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "0 var(--admin-pad-x, 32px)", gap: 12 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "12px", minWidth: 0 }}>
             <button 
+              ref={hamburgerRef}
+              type="button"
               className="admin-hamburger"
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              style={{ display: "none", background: "none", border: "none", color: "var(--c-ink)", cursor: "pointer", padding: 0 }}
+              aria-label="Buka menu navigasi"
+              aria-expanded={isMobileOpen}
+              aria-controls="admin-sidebar"
+              style={{ display: "none", background: "none", border: "none", color: "var(--c-ink)", cursor: "pointer", padding: 0, flexShrink: 0 }}
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+              <Menu size={22} aria-hidden="true" />
             </button>
-            <div style={{ fontWeight: 500, color: "var(--c-ink)" }}>
+            <div style={{ fontWeight: 500, color: "var(--c-ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
               {navItems.find(n => pathname === n.href || pathname.startsWith(n.href + "/"))?.name || "Dashboard"}
             </div>
           </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, flexShrink: 0 }}>
             <ThemeToggle />
             <div style={{ width: 36, height: 36, borderRadius: "50%", background: "var(--c-border)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "0.85rem", fontWeight: 600, color: "var(--c-ink)" }}>
               A
@@ -182,7 +219,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </header>
         
-        <div style={{ padding: "var(--admin-pad-x, 32px)", flex: 1, overflowY: "auto", background: "var(--bg-color)" }}>
+        <div className="admin-scroll-body" style={{ padding: "var(--admin-pad-x, 32px)", flex: 1, overflowY: "auto", overflowX: "hidden", background: "var(--bg-color)" }}>
           {children}
         </div>
       </main>

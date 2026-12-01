@@ -66,8 +66,8 @@ export default function CategoryClient({ initialCategories }: { initialCategorie
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
-        <div style={{ position: "relative", width: 300 }}>
+      <div className="admin-toolbar" style={{ marginBottom: 24 }}>
+        <div style={{ position: "relative", flex: "1 1 240px", maxWidth: 300, minWidth: 0 }}>
           <Search size={18} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--c-ink-dim)" }} />
           <input 
             type="text" 
@@ -80,14 +80,14 @@ export default function CategoryClient({ initialCategories }: { initialCategorie
         
         <button 
           onClick={() => openModal()}
-          style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "var(--c-gold)", color: "#000", border: "none", borderRadius: "var(--r-md)", fontWeight: 600, cursor: "pointer" }}
+          style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 20px", minHeight: 44, background: "var(--c-gold)", color: "#000", border: "none", borderRadius: "var(--r-md)", fontWeight: 600, cursor: "pointer" }}
         >
           <Plus size={18} /> Tambah Kategori
         </button>
       </div>
 
-      <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", overflow: "hidden" }}>
-        <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+      <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar kategori parfum" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)" }}>
+        <table style={{ width: "100%", minWidth: 640, borderCollapse: "collapse", textAlign: "left" }}>
           <thead style={{ background: "var(--c-surface-2)", borderBottom: "1px solid var(--c-border)" }}>
             <tr>
               <th style={{ padding: "16px 24px", color: "var(--c-ink-dim)", fontWeight: 600, fontSize: "0.85rem", textTransform: "uppercase" }}>ID</th>
@@ -134,8 +134,8 @@ export default function CategoryClient({ initialCategories }: { initialCategorie
       </div>
 
       {isModalOpen && (
-        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 999, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 24 }}>
-          <div style={{ width: "100%", maxWidth: 500, background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", overflow: "hidden", border: "1px solid var(--c-border)", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
+        <div style={{ position: "fixed", top: 0, left: 0, right: 0, bottom: 0, zIndex: 999, background: "rgba(0,0,0,0.5)", display: "flex", alignItems: "center", justifyContent: "center", padding: 16 }}>
+          <div style={{ width: "100%", maxWidth: 500, maxHeight: "92dvh", overflowY: "auto", background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)", boxShadow: "0 20px 40px rgba(0,0,0,0.2)" }}>
             <div style={{ padding: "20px 24px", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--c-border)", background: "var(--c-surface-1)" }}>
               <h3 style={{ margin: 0, fontSize: "1.2rem", fontWeight: 600, color: "var(--c-ink)" }}>
                 {editingCategory ? "Edit Kategori" : "Tambah Kategori Baru"}
@@ -159,7 +159,7 @@ export default function CategoryClient({ initialCategories }: { initialCategorie
                 <textarea name="description" defaultValue={editingCategory?.description} rows={3} style={{ width: "100%", padding: "10px 16px", background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)", color: "var(--c-ink)", resize: "vertical" }} />
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div className="admin-grid-2">
                 <div>
                   <label style={{ display: "block", fontSize: "0.85rem", color: "var(--c-ink)", fontWeight: 500, marginBottom: 8 }}>Warna Tema (Hex Code)</label>
                   <input type="text" name="color" defaultValue={editingCategory?.color} placeholder="#8B4513" style={{ width: "100%", padding: "10px 16px", background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)", color: "var(--c-ink)" }} />

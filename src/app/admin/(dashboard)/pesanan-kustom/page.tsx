@@ -40,7 +40,7 @@ export default function PesananKustomPage() {
 
   return (
     <div>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+      <div className="admin-page-header" style={{ marginBottom: 24 }}>
         <div>
           <h1 style={{ fontSize: "1.8rem", fontFamily: "var(--font-display)", color: "var(--c-ink)" }}>Pesanan Racikan Custom</h1>
           <p style={{ color: "var(--c-ink-muted)", fontSize: "0.9rem" }}>Kelola pengajuan racikan AI dari pelanggan.</p>
@@ -56,7 +56,8 @@ export default function PesananKustomPage() {
             <p style={{ color: "var(--c-ink-muted)" }}>Belum ada pesanan racikan custom.</p>
           </div>
         ) : (
-          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "0.9rem" }}>
+          <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar pesanan racikan custom">
+          <table style={{ width: "100%", minWidth: 740, borderCollapse: "collapse", fontSize: "0.9rem" }}>
             <thead>
               <tr style={{ background: "var(--c-surface-2)", borderBottom: "1px solid var(--c-border)", textAlign: "left" }}>
                 <th style={{ padding: "16px", color: "var(--c-ink-dim)", fontWeight: 600 }}>ID Pesanan</th>
@@ -87,6 +88,7 @@ export default function PesananKustomPage() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </div>
     </div>

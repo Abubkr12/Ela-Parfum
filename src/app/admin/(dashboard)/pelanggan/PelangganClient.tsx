@@ -145,7 +145,7 @@ export default function PelangganClient({ customers }: { customers: CustomerData
       </div>
 
       {/* Table */}
-      <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", overflowX: "auto" }}>
+      <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar pelanggan" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)" }}>
         <table style={{ width: "100%", minWidth: 800, borderCollapse: "collapse", textAlign: "left" }}>
           <thead style={{ background: "var(--c-surface-2)", borderBottom: "1px solid var(--c-border)" }}>
             <tr>
@@ -221,13 +221,13 @@ export default function PelangganClient({ customers }: { customers: CustomerData
 
       {/* Edit Modal */}
       {editingCustomer && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.5)", padding: 24 }}>
-          <div style={{ background: "var(--c-surface-1)", padding: 32, borderRadius: "var(--r-lg)", width: "100%", maxWidth: 600, maxHeight: "90vh", overflowY: "auto", position: "relative" }}>
+        <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.5)", padding: 16 }}>
+          <div className="admin-card-pad-lg" style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", width: "100%", maxWidth: 600, maxHeight: "92dvh", overflowY: "auto", position: "relative" }}>
             <button onClick={() => setEditingCustomer(null)} style={{ position: "absolute", right: 24, top: 24, background: "none", border: "none", cursor: "pointer", color: "var(--c-ink-dim)" }}><X size={24} /></button>
             <h2 style={{ fontSize: "1.5rem", marginBottom: 24, color: "var(--c-ink)" }}>Edit Akun: {editingCustomer.full_name || 'Tanpa Nama'}</h2>
             
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div className="admin-grid-2" style={{ gap: 16 }}>
                 <div>
                   <label style={{ display: "block", fontSize: "0.85rem", color: "var(--c-ink-dim)", marginBottom: 8 }}>Nama Lengkap</label>
                   <input type="text" value={formData.full_name} onChange={e => setFormData({...formData, full_name: e.target.value})} style={{ width: "100%", padding: "10px", borderRadius: "var(--r-sm)", border: "1px solid var(--c-border)", background: "var(--bg-color)", color: "var(--c-ink)" }} />
@@ -238,7 +238,7 @@ export default function PelangganClient({ customers }: { customers: CustomerData
                 </div>
               </div>
               
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+              <div className="admin-grid-2" style={{ gap: 16 }}>
                 <div>
                   <label style={{ display: "block", fontSize: "0.85rem", color: "var(--c-ink-dim)", marginBottom: 8 }}>Email (Auth)</label>
                   <input type="email" value={formData.email} onChange={e => setFormData({...formData, email: e.target.value})} style={{ width: "100%", padding: "10px", borderRadius: "var(--r-sm)", border: "1px solid var(--c-border)", background: "var(--bg-color)", color: "var(--c-ink)" }} />
@@ -262,12 +262,12 @@ export default function PelangganClient({ customers }: { customers: CustomerData
 
       {/* View Details Modal */}
       {viewingCustomer && (
-        <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.5)", padding: 24 }}>
-          <div style={{ background: "var(--c-surface-1)", padding: 32, borderRadius: "var(--r-lg)", width: "100%", maxWidth: 600, maxHeight: "90vh", overflowY: "auto", position: "relative" }}>
+        <div style={{ position: "fixed", inset: 0, zIndex: 10000, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.5)", padding: 16 }}>
+          <div className="admin-card-pad-lg" style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", width: "100%", maxWidth: 600, maxHeight: "92dvh", overflowY: "auto", position: "relative" }}>
             <button onClick={() => setViewingCustomer(null)} style={{ position: "absolute", right: 24, top: 24, background: "none", border: "none", cursor: "pointer", color: "var(--c-ink-dim)" }}><X size={24} /></button>
             <h2 style={{ fontSize: "1.5rem", marginBottom: 24, color: "var(--c-ink)" }}>Detail Pelanggan</h2>
             
-            <div style={{ display: "flex", gap: 24, alignItems: "flex-start", marginBottom: 24, paddingBottom: 24, borderBottom: "1px solid var(--c-border)" }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "flex-start", marginBottom: 24, paddingBottom: 24, borderBottom: "1px solid var(--c-border)" }}>
               <div style={{ width: 64, height: 64, borderRadius: "50%", background: "var(--c-gold)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "2rem", fontWeight: "bold" }}>
                 {viewingCustomer.full_name ? viewingCustomer.full_name.charAt(0).toUpperCase() : "?"}
               </div>
@@ -323,7 +323,7 @@ export default function PelangganClient({ customers }: { customers: CustomerData
                 </div>
               ) : (
                 viewingCustomer.orders.map(order => (
-                  <div key={order.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: 16, background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)" }}>
+                  <div key={order.id} style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12, padding: 16, background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)" }}>
                     <div>
                       <div style={{ fontWeight: 600, color: "var(--c-ink)" }}>#{order.order_code}</div>
                       <div style={{ fontSize: "0.85rem", color: "var(--c-ink-dim)", display: "flex", alignItems: "center", gap: 6 }}>

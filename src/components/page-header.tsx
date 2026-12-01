@@ -81,6 +81,15 @@ export function PageHeader() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileOpen]);
+
   return (
     <>
       <header className="topbar">
@@ -131,7 +140,7 @@ export function PageHeader() {
               )}
             </Link>
           ) : (
-            <Link href="/login" className="btn" style={{ padding: '0 16px', height: '36px', fontSize: '0.85rem', background: 'rgba(255,255,255,0.06)' }}>
+            <Link href="/login" className="btn topbar__login-btn" style={{ padding: '0 16px', height: '36px', fontSize: '0.85rem', background: 'rgba(255,255,255,0.06)' }}>
               Masuk
             </Link>
           )}
@@ -139,7 +148,7 @@ export function PageHeader() {
           {user && (
             <Link
               href="/riwayat-pesanan"
-              className="btn-icon"
+              className="btn-icon topbar__orders-shortcut"
               aria-label="Riwayat Pesanan"
             >
               <ClipboardList size={18} />
@@ -180,6 +189,8 @@ export function PageHeader() {
           <button
             className="btn-icon topbar__hamburger"
             aria-label="Menu"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
             onClick={() => { setMobileOpen(!mobileOpen); if (!mobileOpen) setClickedRoute(null); }}
             style={{ display: "none" }}
           >
@@ -215,6 +226,10 @@ export function PageHeader() {
               onClick={() => setMobileOpen(false)}
             />
             <motion.div
+              id="mobile-nav-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Menu navigasi"
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
@@ -229,6 +244,7 @@ export function PageHeader() {
                 display: "flex",
                 flexDirection: "column",
                 gap: "8px",
+                overflowY: "auto",
               }}
             >
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 24 }}>
@@ -236,7 +252,7 @@ export function PageHeader() {
                   <img src="/assets/Ela Parfum.svg" alt="Ela Parfum Logo" style={{ height: "32px", width: "auto" }} />
                   <span className="brand-name" style={{ fontSize: "1.15rem" }}>Ela Parfum</span>
                 </div>
-                <button className="btn-icon" onClick={() => setMobileOpen(false)}>
+                <button className="btn-icon" aria-label="Tutup menu" onClick={() => setMobileOpen(false)}>
                   <X size={20} />
                 </button>
               </div>
@@ -295,6 +311,26 @@ export function PageHeader() {
                   </Link>
                 );
               })}
+
+              {user && (
+                <div style={{ marginTop: 12, paddingTop: 12, borderTop: "1px solid var(--c-border)", display: "flex", flexDirection: "column", gap: 4 }}>
+                  <Link
+                    href="/riwayat-pesanan"
+                    onClick={() => setMobileOpen(false)}
+                    style={{ padding: "12px 16px", borderRadius: "var(--r-md)", fontSize: "0.95rem", color: pathname.startsWith("/riwayat-pesanan") ? "var(--c-gold)" : "var(--c-ink-muted)", display: "flex", alignItems: "center", gap: 10 }}
+                  >
+                    <ClipboardList size={17} />
+                    Riwayat Pesanan
+                  </Link>
+                  <Link
+                    href="/profil"
+                    onClick={() => setMobileOpen(false)}
+                    style={{ padding: "12px 16px", borderRadius: "var(--r-md)", fontSize: "0.95rem", color: pathname.startsWith("/profil") ? "var(--c-gold)" : "var(--c-ink-muted)", display: "flex", alignItems: "center", gap: 10 }}
+                  >
+                    Profil Saya
+                  </Link>
+                </div>
+              )}
             </motion.div>
           </motion.div>
         )}

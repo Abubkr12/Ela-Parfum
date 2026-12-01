@@ -147,6 +147,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 76px;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -158,7 +159,18 @@ body {
   font-size: 15px;
   line-height: 1.6;
   min-height: 100vh;
+  overflow-wrap: break-word;
   overflow-x: hidden;
+}
+
+:where(a, button, input, select, textarea, [tabindex="0"]):focus-visible {
+  outline: 2px solid var(--c-gold);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ai-status-dot, .animate-fade-up, .bubble { animation: none !important; }
 }
 
 a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
@@ -1849,6 +1861,8 @@ button { cursor: pointer; border: none; background: none; }
   }
   .footer__cta-actions {
     justify-content: center;
+    flex-wrap: wrap;
+    max-width: 100%;
   }
   .footer__bottom-inner {
     flex-direction: column;
@@ -1988,17 +2002,62 @@ button { cursor: pointer; border: none; background: none; }
   to { transform: translateX(0); opacity: 1; }
 }
 
-/* CHECKOUT GRID */
+/* Checkout layout and responsive ordering */
+.checkout-page-shell {
+  width: min(1200px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 100px 0 80px;
+}
+
+.checkout-fulfillment-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.checkout-card {
+  padding: 24px;
+}
+
 .checkout-grid {
   display: grid;
-  grid-template-columns: 1fr 420px;
+  grid-template-columns: 1fr 400px;
   gap: 32px;
   align-items: start;
 }
 
+.co-ringkasan {
+  position: sticky;
+  top: 100px;
+}
 
+.checkout-voucher-row {
+  display: flex;
+  gap: 8px;
+}
 
-/* INVOICE RESPONSIVE (SCREEN ONLY) */
+.checkout-voucher-row .input-field {
+  min-width: 0;
+  flex: 1;
+}
+
+.checkout-voucher-row button {
+  flex-shrink: 0;
+}
+
+.checkout-store-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.checkout-store-distance {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+/* Invoice responsive (screen only) */
 @media screen and (max-width: 640px) {
   .invoice-paper { padding: 24px 20px !important; }
   .invoice-header { flex-direction: column !important; gap: 20px !important; }
@@ -2022,20 +2081,384 @@ button { cursor: pointer; border: none; background: none; }
 
 @media (max-width: 1024px) {
   .checkout-grid {
-    display: flex !important;
+    display: flex;
     flex-direction: column;
-    gap: 24px;
+    gap: 20px;
   }
   .checkout-form-col {
-    display: contents; /* removes form from flex hierarchy, making its children direct children of .checkout-grid */
+    display: contents; /* Hoist children into .checkout-grid flex flow for mobile reordering */
   }
   
-  /* REORDER SECTIONS FOR MOBILE */
   .co-alamat { order: 1; }
-  .co-ringkasan { order: 2; width: 100% !important; margin-bottom: 0; position: static !important; }
-  .co-opsi { order: 3; }
-  .co-metode { order: 4; }
-  .co-button { order: 5; }
+  .co-ringkasan { order: 2; width: 100%; position: static; top: auto; }
+  .co-cabang { order: 3; }
+  .co-opsi { order: 4; }
+  .co-metode { order: 5; }
+  .co-button { order: 6; width: 100%; }
+}
+
+@media (max-width: 640px) {
+  .checkout-page-shell {
+    padding: 84px 0 56px;
+  }
+  .checkout-card {
+    padding: 16px !important;
+  }
+  .checkout-fulfillment-tabs button {
+    padding: 12px 10px !important;
+    font-size: 0.85rem !important;
+    min-height: 44px;
+    flex-wrap: wrap;
+    text-align: center;
+  }
+  .checkout-store-row {
+    flex-direction: column;
+    gap: 10px !important;
+  }
+  .checkout-store-distance {
+    text-align: left !important;
+    padding-left: 26px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checkout-voucher-row {
+    flex-wrap: wrap;
+  }
+  .checkout-voucher-row .input-field {
+    min-width: 140px;
+  }
+}
+
+/* Customer order history & payment status responsive layout */
+.order-history-shell {
+  background: var(--glass-bg);
+  padding: 32px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-border);
+  min-height: 600px;
+}
+
+.order-history-controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.order-history-search {
+  position: relative;
+  min-width: 240px;
+}
+
+.order-history-select {
+  min-width: 200px;
+}
+
+.order-card-header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--c-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.order-status-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.order-card-body {
+  padding: 24px;
+}
+
+.order-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.order-card-footer {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--c-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.order-card-footer-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.status-card {
+  padding: 32px;
+}
+
+.status-card--hero {
+  padding: 48px 32px;
+}
+
+.status-total-amount {
+  font-size: 3rem;
+  line-height: 1.15;
+}
+
+.status-bank-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 24px;
+}
+
+.status-btn-group {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.status-unique-alert {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(220, 165, 74, 0.1);
+  padding: 12px 24px;
+  border-radius: 100px;
+  color: var(--c-gold);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .order-history-shell {
+    padding: 20px 16px;
+    min-height: auto;
+  }
+  .order-history-controls {
+    width: 100%;
+  }
+  .order-history-search,
+  .order-history-filter-wrap,
+  .order-history-select {
+    width: 100%;
+    min-width: 0 !important;
+  }
+  .order-history-search input {
+    width: 100%;
+  }
+  .order-card-header {
+    padding: 16px;
+    gap: 12px;
+  }
+  .order-status-actions {
+    width: 100%;
+  }
+  .order-card-body {
+    padding: 16px;
+  }
+  .order-card-footer-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .status-card,
+  .status-card--hero {
+    padding: 22px 16px !important;
+  }
+  .status-total-amount {
+    font-size: clamp(1.8rem, 8.5vw, 2.4rem) !important;
+    word-break: break-word;
+  }
+  .status-bank-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px;
+  }
+  .status-btn-group {
+    flex-direction: column;
+    width: 100%;
+  }
+  .status-btn-group > a,
+  .status-btn-group > button {
+    width: 100%;
+    min-height: 44px;
+    white-space: normal;
+    text-align: center;
+  }
+  .status-unique-alert {
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 0.84rem;
+  }
+}
+
+/* Customer catalog, cart, detail, and account responsive grids */
+.cart-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 32px;
+  align-items: start;
+}
+
+.cart-summary {
+  position: sticky;
+  top: 100px;
+}
+
+.cart-item-row {
+  display: grid;
+  grid-template-columns: 70px 1fr auto auto auto;
+  gap: 16px;
+  align-items: center;
+  padding: 16px;
+}
+
+.product-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.product-cta-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.bibit-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 40px;
+  align-items: start;
+  margin-bottom: 64px;
+}
+
+.bibit-thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.account-workspace-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.account-panel {
+  background: var(--glass-bg);
+  padding: 32px;
+  border-radius: var(--r-lg);
+  border: 1px solid var(--glass-border);
+}
+
+.customer-form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 1024px) {
+  .cart-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .cart-summary {
+    position: static;
+    top: auto;
+  }
+  .product-detail-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .account-workspace-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .topbar__brand {
+    gap: 8px;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .topbar__brand img {
+    height: 28px !important;
+  }
+  .brand-name {
+    font-size: 1.05rem;
+    white-space: nowrap;
+  }
+  .brand-sub {
+    font-size: 0.56rem;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+  .topbar__actions {
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .topbar__login-btn {
+    padding: 0 12px !important;
+    min-height: 44px;
+    font-size: 0.8rem !important;
+  }
+  .cart-item-row {
+    grid-template-columns: 64px 1fr auto;
+    grid-template-areas:
+      "thumb info remove"
+      "qty subtotal subtotal";
+    gap: 12px;
+    padding: 14px;
+    align-items: center;
+  }
+  .cart-item-thumb { grid-area: thumb; }
+  .cart-item-info { grid-area: info; }
+  .cart-item-remove { grid-area: remove; justify-self: end; align-self: start; }
+  .cart-item-qty { grid-area: qty; justify-self: start; }
+  .cart-item-subtotal { grid-area: subtotal; justify-self: end; }
+  .product-cta-row {
+    flex-wrap: wrap;
+  }
+  .product-cta-row .btn-primary {
+    min-width: min(100%, 200px);
+  }
+  .bibit-detail-grid {
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+  .bibit-thumb-grid {
+    gap: 6px;
+  }
+  .account-panel {
+    padding: 20px 16px;
+  }
+  .customer-form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 420px) {
+  .brand-sub {
+    display: none;
+  }
+  .topbar__orders-shortcut {
+    display: none !important;
+  }
 }
 
 /* Universal Print Styling - Clean White Paper, Hide All Floating & Interactive Elements */

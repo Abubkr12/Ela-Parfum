@@ -326,15 +326,15 @@ export default function StokPage() {
       <div style={{ display: "flex", gap: 24, flexDirection: "column" }}>
         
         {/* CABANG SELECTOR */}
-        <div style={{ background: "var(--c-surface-1)", padding: 20, borderRadius: "var(--r-md)", border: "1px solid var(--c-border)", display: "flex", gap: 20, alignItems: "center" }}>
-          <MapPin size={24} style={{ color: "var(--c-gold)" }} />
-          <div>
+        <div style={{ background: "var(--c-surface-1)", padding: 20, borderRadius: "var(--r-md)", border: "1px solid var(--c-border)", display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
+          <MapPin size={24} style={{ color: "var(--c-gold)", flexShrink: 0 }} />
+          <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontSize: "0.85rem", color: "var(--c-ink-dim)", marginBottom: 4 }}>Pilih Cabang Toko</div>
             <select 
               className="input-field"
               value={selectedStore || ""}
               onChange={(e) => setSelectedStore(Number(e.target.value))}
-              style={{ padding: "8px 12px", minWidth: 200 }}
+              style={{ padding: "8px 12px", width: "100%", maxWidth: 320 }}
             >
               {stores.map(store => (
                 <option key={store.id} value={store.id}>{store.name}</option>
@@ -345,7 +345,7 @@ export default function StokPage() {
 
         {/* TABS & TOOLS */}
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 16 }}>
-          <div style={{ display: "flex", gap: 12 }}>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", width: "100%" }}>
             <button 
               onClick={() => setActiveTab("produk")}
               style={{ 
@@ -408,14 +408,14 @@ export default function StokPage() {
             </button>
           </div>
           
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <div style={{ position: "relative" }}>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", width: "100%" }}>
+            <div style={{ position: "relative", flex: "1 1 220px", minWidth: 0 }}>
               <Search size={18} style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--c-ink-dim)" }} />
               <input 
                 type="text" 
                 placeholder="Cari item..." 
                 className="input-field"
-                style={{ paddingLeft: 38, width: 250 }}
+                style={{ paddingLeft: 38, width: "100%" }}
                 value={searchQuery}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
@@ -431,7 +431,7 @@ export default function StokPage() {
                   setBibitCollectionFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                style={{ width: 140 }}
+                style={{ flex: "1 1 140px", minWidth: 130 }}
               >
                 <option value="all">Semua Koleksi</option>
                 <option value="Global Parfume">Global Parfume</option>
@@ -445,7 +445,7 @@ export default function StokPage() {
                 setStockFilter(e.target.value);
                 setCurrentPage(1);
               }}
-              style={{ width: 140 }}
+              style={{ flex: "1 1 130px", minWidth: 130 }}
             >
               <option value="all">Semua Stok</option>
               <option value="low">Stok Menipis</option>
@@ -458,7 +458,7 @@ export default function StokPage() {
                 setItemsPerPage(Number(e.target.value));
                 setCurrentPage(1);
               }}
-              style={{ width: 100 }}
+              style={{ width: 110, flexShrink: 0 }}
             >
               <option value={10}>10 Baris</option>
               <option value={20}>20 Baris</option>
@@ -476,8 +476,8 @@ export default function StokPage() {
               Memuat data...
             </div>
           ) : (
-            <div style={{ overflowX: "auto" }}>
-              <table style={{ width: "100%", borderCollapse: "collapse", textAlign: "left" }}>
+            <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Tabel stok barang">
+              <table style={{ width: "100%", minWidth: 560, borderCollapse: "collapse", textAlign: "left" }}>
                 <thead>
                   <tr style={{ background: "var(--c-surface-2)", color: "var(--c-ink-muted)", fontSize: "0.85rem", textTransform: "uppercase" }}>
                     <th style={{ padding: "16px 24px", fontWeight: 600 }}>Nama Item</th>
@@ -760,7 +760,7 @@ export default function StokPage() {
               
               {/* PAGINATION CONTROLS */}
               {totalPages > 1 && (
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "16px 24px", borderTop: "1px solid var(--c-border)", background: "var(--c-surface-2)" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12, padding: "16px 24px", borderTop: "1px solid var(--c-border)", background: "var(--c-surface-2)" }}>
                   <div style={{ fontSize: "0.85rem", color: "var(--c-ink-dim)" }}>
                     Menampilkan {(currentPage - 1) * itemsPerPage + 1}-{Math.min(currentPage * itemsPerPage, filteredData.length)} dari {filteredData.length} item
                   </div>

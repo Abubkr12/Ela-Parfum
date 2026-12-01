@@ -42,7 +42,7 @@ export default async function ProfilPage() {
       <PageHeader />
 
       <main className="workspace" style={{ paddingTop: '100px' }}>
-        <div className="workspace-grid" style={{ gridTemplateColumns: '280px 1fr' }}>
+        <div className="account-workspace-grid">
           
           {/* SIDEBAR NAVIGATION */}
           <aside className="catalog-col" style={{ background: 'var(--glass-bg)', padding: '24px', borderRadius: 'var(--r-lg)', border: '1px solid var(--glass-border)' }}>
@@ -67,7 +67,7 @@ export default async function ProfilPage() {
 
           {/* MAIN CONTENT */}
           <div className="catalog-col" style={{ display: 'flex', flexDirection: 'column', gap: 32 }}>
-            <div style={{ background: 'var(--glass-bg)', padding: '32px', borderRadius: 'var(--r-lg)', border: '1px solid var(--glass-border)' }}>
+            <div className="account-panel">
               <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2rem', color: 'var(--c-ink)', marginBottom: '8px' }}>Profil Akun</h1>
               <p className="text-muted" style={{ marginBottom: '32px' }}>Kelola informasi data diri dan kontak Anda di sini.</p>
               
@@ -105,8 +105,8 @@ export default async function ProfilPage() {
             </div>
 
             {/* BUKU ALAMAT SECTION */}
-            <div style={{ background: 'var(--glass-bg)', padding: '32px', borderRadius: 'var(--r-lg)', border: '1px solid var(--glass-border)' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+            <div className="account-panel">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: '24px' }}>
                 <div>
                   <h2 style={{ fontFamily: 'var(--font-display)', fontSize: '1.5rem', color: 'var(--c-ink)' }}>Buku Alamat</h2>
                   <p className="text-muted" style={{ fontSize: '0.9rem' }}>Atur alamat pengiriman untuk mempermudah Checkout.</p>
@@ -121,15 +121,16 @@ export default async function ProfilPage() {
                   addresses.map((addr) => (
                     <div key={addr.id} style={{ padding: '20px', background: addr.is_default ? 'var(--c-gold-dim)' : 'var(--c-surface-1)', border: addr.is_default ? '1px solid rgba(201,168,76,0.35)' : '1px solid var(--c-border)', borderRadius: 'var(--r-lg)', position: 'relative' }}>
                       
-                      {addr.is_default && (
-                        <div style={{ position: 'absolute', top: 16, right: 16, display: 'flex', alignItems: 'center', gap: 6, color: 'var(--c-gold)', fontSize: '0.85rem', fontWeight: 600 }}>
-                          <CheckCircle2 size={16} /> Alamat Utama
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <MapPin size={18} style={{ color: addr.is_default ? 'var(--c-gold)' : 'var(--c-ink-muted)', flexShrink: 0 }} />
+                          <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--c-ink)' }}>{addr.label}</span>
                         </div>
-                      )}
-
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-                        <MapPin size={18} style={{ color: addr.is_default ? 'var(--c-gold)' : 'var(--c-ink-muted)' }} />
-                        <span style={{ fontSize: '1.1rem', fontWeight: 600, color: 'var(--c-ink)' }}>{addr.label}</span>
+                        {addr.is_default && (
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--c-gold)', fontSize: '0.85rem', fontWeight: 600 }}>
+                            <CheckCircle2 size={16} /> Alamat Utama
+                          </div>
+                        )}
                       </div>
 
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 16 }}>

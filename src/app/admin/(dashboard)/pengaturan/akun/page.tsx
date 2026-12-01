@@ -122,8 +122,8 @@ export default function AccountSettingsPage() {
         </p>
       </div>
 
-      <div style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)", padding: 32 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 24, marginBottom: 32 }}>
+      <div className="admin-card-pad-lg" style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 20, marginBottom: 32 }}>
           <div style={{ position: "relative" }}>
             <div style={{ width: 100, height: 100, borderRadius: "50%", background: "var(--glass-bg)", border: "1px solid var(--c-border)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center" }}>
               {avatarUrl ? (

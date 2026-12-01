@@ -37,7 +37,7 @@ function getReasonCopy(reason: string | null, txStatus: string | null) {
       isUnfinish: false,
       badge: "Waktu Pembayaran Habis",
       title: "Sesi Pembayaran Telah Kedaluwarsa",
-      desc: "Batas waktu pembayaran untuk transaksi ini telah berakhir. Pesanan Anda tetap tersimpan—silakan ulangi pembayaran untuk mendapatkan kode QRIS/VA baru.",
+      desc: "Batas waktu pembayaran untuk transaksi ini telah berakhir. Pesanan Anda tetap tersimpan. Silakan ulangi pembayaran untuk mendapatkan kode QRIS atau VA baru.",
     };
   }
   if (normalized === "deny" || normalized === "failure" || normalized === "cancel" || normalized === "error") {
@@ -45,7 +45,7 @@ function getReasonCopy(reason: string | null, txStatus: string | null) {
       isUnfinish: false,
       badge: "Pembayaran Gagal",
       title: "Pembayaran Tidak Dapat Diproses",
-      desc: "Transaksi ditolak atau mengalami kendala pada kanal pembayaran. Pesanan Anda tetap aman di sistem dan belum terhapus—Anda dapat mencoba metode pembayaran lain.",
+      desc: "Transaksi ditolak atau mengalami kendala pada kanal pembayaran. Pesanan Anda tetap aman di sistem dan belum terhapus, Anda dapat mencoba metode pembayaran lain.",
     };
   }
   return {
@@ -271,14 +271,14 @@ function CheckoutFailedContent() {
     <div style={{ minHeight: "100vh", background: "var(--c-bg)", color: "var(--c-ink)" }}>
       <PageHeader />
 
-      <main style={{ width: "min(860px, calc(100% - 32px))", margin: "0 auto", padding: "110px 0 80px" }}>
+      <main style={{ width: "min(860px, calc(100% - 32px))", margin: "0 auto", padding: "96px 0 72px" }}>
         {/* Status Hero Card */}
         <section
+          className="status-card"
           style={{
             background: "var(--c-surface-1)",
             border: `1px solid ${accentBorder}`,
             borderRadius: "var(--r-lg)",
-            padding: "36px 28px",
             textAlign: "center",
             marginBottom: 24,
             position: "relative",
@@ -393,11 +393,11 @@ function CheckoutFailedContent() {
 
         {/* Order Summary Card */}
         <section
+          className="status-card"
           style={{
             background: "var(--c-surface-1)",
             border: "1px solid var(--c-border)",
             borderRadius: "var(--r-lg)",
-            padding: "28px",
             marginBottom: 24,
           }}
         >
@@ -474,7 +474,7 @@ function CheckoutFailedContent() {
                     background: "var(--c-surface-2)",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 12, minWidth: 0 }}>
                     <div
                       style={{
                         width: 36,
@@ -489,16 +489,16 @@ function CheckoutFailedContent() {
                     >
                       <Package size={18} />
                     </div>
-                    <div>
+                    <div style={{ minWidth: 0 }}>
                       <div style={{ fontWeight: 600, fontSize: "0.92rem", color: "var(--c-ink)" }}>
                         {item.perfume_name}
                       </div>
                       <div style={{ fontSize: "0.8rem", color: "var(--c-ink-dim)" }}>
-                        {item.size_label} • {item.quantity}x
+                        {item.size_label} · {item.quantity}x
                       </div>
                     </div>
                   </div>
-                  <div style={{ fontWeight: 600, fontSize: "0.94rem", color: "var(--c-ink)", fontVariantNumeric: "tabular-nums" }}>
+                  <div style={{ fontWeight: 600, fontSize: "0.94rem", color: "var(--c-ink)", fontVariantNumeric: "tabular-nums", flexShrink: 0, whiteSpace: "nowrap" }}>
                     {formatRupiah(item.subtotal || item.price * item.quantity)}
                   </div>
                 </div>
@@ -547,21 +547,25 @@ function CheckoutFailedContent() {
             gap: 12,
           }}
         >
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: 12 }}>
             <button
               type="button"
               onClick={handleRetryPayment}
               disabled={retrying || restoring}
               className="btn btn-primary"
               style={{
-                height: 52,
+                minHeight: 52,
+                height: "auto",
+                padding: "12px 18px",
                 borderRadius: 100,
-                fontSize: "0.98rem",
+                fontSize: "0.96rem",
                 fontWeight: 600,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
                 gap: 10,
+                whiteSpace: "normal",
+                textAlign: "center",
               }}
             >
               {retrying ? (
@@ -583,9 +587,11 @@ function CheckoutFailedContent() {
               disabled={retrying || restoring}
               className="btn btn-outline"
               style={{
-                height: 52,
+                minHeight: 52,
+                height: "auto",
+                padding: "12px 18px",
                 borderRadius: 100,
-                fontSize: "0.96rem",
+                fontSize: "0.94rem",
                 fontWeight: 600,
                 border: "1px solid var(--c-gold)",
                 color: "var(--c-gold)",
@@ -595,6 +601,8 @@ function CheckoutFailedContent() {
                 justifyContent: "center",
                 gap: 10,
                 cursor: "pointer",
+                whiteSpace: "normal",
+                textAlign: "center",
               }}
             >
               {restoring ? (

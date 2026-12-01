@@ -82,7 +82,7 @@ export default function OrderFilters() {
         </div>
 
         {/* Filter Sumber Pesanan */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="admin-filter-item">
           <Store size={16} style={{ color: "var(--c-gold)" }} />
           <select 
             value={channel}
@@ -109,7 +109,7 @@ export default function OrderFilters() {
         </div>
 
         {/* Filter Cabang Toko */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="admin-filter-item">
           <Building2 size={16} style={{ color: "var(--c-gold)" }} />
           <select 
             value={storeId}
@@ -137,7 +137,7 @@ export default function OrderFilters() {
         </div>
 
         {/* Filter Tipe Pengiriman */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="admin-filter-item">
           <Package size={16} style={{ color: "var(--c-gold)" }} />
           <select 
             value={fulfillment}
@@ -164,7 +164,7 @@ export default function OrderFilters() {
         </div>
 
         {/* Filter Status */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        <div className="admin-filter-item">
           <CheckCircle2 size={16} style={{ color: "var(--c-gold)" }} />
           <select 
             value={status}

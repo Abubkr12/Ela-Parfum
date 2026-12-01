@@ -37,32 +37,33 @@ export function OrderHistoryClient({ initialOrders }: { initialOrders: any[] }) 
   })
 
   return (
-    <div style={{ background: 'var(--glass-bg)', padding: '32px', borderRadius: 'var(--r-lg)', border: '1px solid var(--glass-border)', minHeight: '600px' }}>
+    <div className="order-history-shell">
       
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
         <div>
-          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '2.2rem', color: 'var(--c-ink)', marginBottom: '8px' }}>Riwayat Pesanan</h1>
+          <h1 style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.7rem, 4vw, 2.2rem)', color: 'var(--c-ink)', marginBottom: '8px' }}>Riwayat Pesanan</h1>
           <p className="text-muted">Pantau status dan detail riwayat pembelian Anda.</p>
         </div>
         
         {/* Search and Filter Controls */}
-        <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-          <div style={{ position: 'relative', minWidth: '240px' }}>
-            <Search size={18} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--c-ink-dim)' }} />
+        <div className="order-history-controls">
+          <div className="order-history-search">
+            <Search size={18} aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--c-ink-dim)' }} />
             <input 
               type="text" 
               placeholder="Cari pesanan atau nama parfum..." 
+              aria-label="Cari pesanan atau nama parfum"
               className="form-control"
-              style={{ paddingLeft: 38, height: 42, background: 'var(--c-surface-1)', color: 'var(--c-ink)', border: '1px solid var(--c-border)', borderRadius: 'var(--r-md)' }}
+              style={{ width: '100%', paddingLeft: 38, height: 44, background: 'var(--c-surface-1)', color: 'var(--c-ink)', border: '1px solid var(--c-border)', borderRadius: 'var(--r-md)' }}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <div style={{ position: 'relative' }}>
-            <Filter size={18} style={{ position: 'absolute', left: 12, top: 12, color: 'var(--c-ink-muted)' }} />
+          <div className="order-history-filter-wrap" style={{ position: 'relative' }}>
             <select 
-              className="form-control" 
-              style={{ paddingLeft: 38, height: 42, appearance: 'none', background: 'var(--c-surface-1)', color: 'var(--c-ink)', border: '1px solid var(--c-border)', minWidth: 200, borderRadius: 'var(--r-md)' }}
+              aria-label="Filter status pesanan"
+              className="form-control order-history-select" 
+              style={{ paddingLeft: 38, paddingRight: 14, height: 44, appearance: 'none', background: 'var(--c-surface-1)', color: 'var(--c-ink)', border: '1px solid var(--c-border)', borderRadius: 'var(--r-md)' }}
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
             >
@@ -75,7 +76,7 @@ export function OrderHistoryClient({ initialOrders }: { initialOrders: any[] }) 
               <option value="completed">Selesai</option>
               <option value="cancelled">Dibatalkan</option>
             </select>
-            <Filter size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--c-ink-dim)', pointerEvents: 'none' }} />
+            <Filter size={16} aria-hidden="true" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--c-ink-dim)', pointerEvents: 'none' }} />
           </div>
         </div>
       </div>
@@ -102,14 +103,20 @@ export function OrderHistoryClient({ initialOrders }: { initialOrders: any[] }) 
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {filteredOrders.map((order: any) => {
-            const statusConfig = statusColors[order.status] || { bg: 'var(--c-surface-1)', text: 'var(--c-ink)', label: order.status };
+            const isPaymentRejected = order.status === 'pending' && order.payment_status === 'rejected';
+            const isPaymentPaidOnPending = order.status === 'pending' && order.payment_status === 'paid';
+            const statusConfig = isPaymentRejected
+              ? { bg: 'rgba(239, 68, 68, 0.12)', text: 'var(--c-rose)', label: 'Pembayaran Ditolak' }
+              : isPaymentPaidOnPending
+                ? statusColors.paid
+                : (statusColors[order.status] || { bg: 'var(--c-surface-1)', text: 'var(--c-ink)', label: order.status });
             const orderStore = ELA_STORES.find(s => s.id === order.store_id) || ELA_STORES[1]; // default Rawa Belong
             
             return (
               <div key={order.id} style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-md)', border: '1px solid var(--c-border)', overflow: 'hidden' }}>
                 
-                <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '16px' }}>
-                  <div>
+                <div className="order-card-header">
+                  <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: '0.85rem', color: 'var(--c-ink-muted)', marginBottom: '6px', display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                       <span>{new Date(order.created_at).toLocaleDateString('id-ID', { year: 'numeric', month: 'long', day: 'numeric' })}</span>
                       {order.fulfillment_type === 'pickup' ? (
@@ -122,17 +129,17 @@ export function OrderHistoryClient({ initialOrders }: { initialOrders: any[] }) 
                         </span>
                       )}
                     </div>
-                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--c-ink)', fontWeight: 600 }}>
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', color: 'var(--c-ink)', fontWeight: 600, wordBreak: 'break-word' }}>
                       {order.order_code}
                     </div>
                   </div>
                   
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <div className="order-status-actions">
                       <div style={{ padding: '6px 12px', borderRadius: 'var(--r-sm)', fontSize: '0.85rem', fontWeight: 500, background: statusConfig.bg, color: statusConfig.text }}>
                         {statusConfig.label}
                       </div>
                       
-                      {order.status === 'pending' && (!order.payment_proof || !order.payment_proof.startsWith('http')) && (
+                      {order.status === 'pending' && order.payment_status !== 'paid' && (!order.payment_proof || !order.payment_proof.startsWith('http')) && (
                         <Link
                           href={
                             order.payment_method?.includes('Midtrans') || order.midtrans_id
@@ -140,14 +147,14 @@ export function OrderHistoryClient({ initialOrders }: { initialOrders: any[] }) 
                               : (order.payment_link || `/checkout/success?id=${order.id}`)
                           }
                           className="btn btn-primary"
-                          style={{ padding: '0 16px', height: '36px', fontSize: '0.9rem' }}
+                          style={{ padding: '0 16px', height: '40px', minHeight: '40px', fontSize: '0.9rem' }}
                         >
                           {order.payment_status === 'rejected' ? 'Coba Bayar Lagi' : 'Bayar Sekarang'}
                         </Link>
                       )}
-                      {order.status === 'pending' && order.payment_proof && order.payment_proof.startsWith('http') && (
-                        <div style={{ display: 'flex', gap: 8 }}>
-                          <div style={{ padding: '0 16px', height: '36px', fontSize: '0.9rem', display: 'flex', alignItems: 'center', background: 'var(--c-surface-2)', color: 'var(--c-ink-dim)', borderRadius: 'var(--r-sm)', fontWeight: 500, border: '1px solid var(--c-border)' }}>
+                      {order.status === 'pending' && order.payment_status !== 'paid' && order.payment_proof && order.payment_proof.startsWith('http') && (
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+                          <div style={{ padding: '0 14px', minHeight: '40px', fontSize: '0.88rem', display: 'flex', alignItems: 'center', background: 'var(--c-surface-2)', color: 'var(--c-ink-muted)', borderRadius: 'var(--r-sm)', fontWeight: 500, border: '1px solid var(--c-border)' }}>
                             Menunggu Verifikasi
                           </div>
                           <TanyaStatusButton />
@@ -156,7 +163,7 @@ export function OrderHistoryClient({ initialOrders }: { initialOrders: any[] }) 
                     </div>
                 </div>
                 
-                <div style={{ padding: '24px' }}>
+                <div className="order-card-body">
                   {order.status === 'ready_for_pickup' && (
                     <div style={{ padding: '16px 20px', background: 'rgba(217, 119, 6, 0.1)', border: '1px solid rgba(217, 119, 6, 0.3)', borderRadius: 'var(--r-md)', marginBottom: '20px' }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#d97706', fontWeight: 700, fontSize: '0.95rem', marginBottom: 4 }}>
@@ -192,19 +199,19 @@ export function OrderHistoryClient({ initialOrders }: { initialOrders: any[] }) 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                     {order.order_items && order.order_items.length > 0 ? (
                       order.order_items.map((item: any) => (
-                        <div key={item.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                          <div>
+                        <div key={item.id} className="order-item-row">
+                          <div style={{ minWidth: 0 }}>
                             <div style={{ fontWeight: 500, color: 'var(--c-ink)' }}>{item.perfume_name}</div>
                             <div style={{ fontSize: '0.9rem', color: 'var(--c-ink-muted)' }}>Ukuran: {item.size_label} x {item.quantity}</div>
                           </div>
-                          <div style={{ fontWeight: 500, color: 'var(--c-ink)' }}>
+                          <div style={{ fontWeight: 500, color: 'var(--c-ink)', flexShrink: 0, whiteSpace: 'nowrap' }}>
                             {formatRupiah(item.subtotal)}
                           </div>
                         </div>
                       ))
                     ) : (
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div>
+                      <div className="order-item-row">
+                        <div style={{ minWidth: 0 }}>
                           <div style={{ fontWeight: 500, color: 'var(--c-ink)' }}>
                             {order.notes?.includes('[Custom Refill]') ? 'Pesanan Custom Refill' : 'Pesanan Produk'}
                           </div>
@@ -212,18 +219,18 @@ export function OrderHistoryClient({ initialOrders }: { initialOrders: any[] }) 
                             {order.notes?.split('|')[0] || '-'}
                           </div>
                         </div>
-                        <div style={{ fontWeight: 500, color: 'var(--c-ink)' }}>
+                        <div style={{ fontWeight: 500, color: 'var(--c-ink)', flexShrink: 0, whiteSpace: 'nowrap' }}>
                           {formatRupiah(order.subtotal)}
                         </div>
                       </div>
                     )}
                   </div>
                   
-                  <div style={{ marginTop: '24px', paddingTop: '16px', borderTop: '1px dashed var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="order-card-footer">
                     <div style={{ color: 'var(--c-ink-muted)' }}>Total Belanja</div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-                      <Link href={`/riwayat-pesanan/invoice/${order.id}`} target="_blank" className="btn btn-outline" style={{ padding: '4px 16px', fontSize: '0.85rem', height: '32px' }}>Lihat Invoice</Link>
-                      <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--c-gold)' }}>
+                    <div className="order-card-footer-actions">
+                      <Link href={`/riwayat-pesanan/invoice/${order.id}`} target="_blank" className="btn btn-outline" style={{ padding: '8px 16px', fontSize: '0.85rem', minHeight: '40px' }}>Lihat Invoice</Link>
+                      <div style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--c-gold)', whiteSpace: 'nowrap' }}>
                         {formatRupiah(order.total)}
                       </div>
                     </div>

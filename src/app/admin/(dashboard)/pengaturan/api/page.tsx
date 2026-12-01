@@ -22,7 +22,7 @@ function MaskedApiInput({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
         <label style={{ fontSize: "0.9rem", fontWeight: 500, color: "var(--c-ink)" }}>{label}</label>
         <div style={{ display: "flex", gap: 8 }}>
           {value && !isEditing && (
@@ -214,7 +214,7 @@ export default function ApiSettingsPage() {
           </div>
         </div>
 
-        <div style={{ padding: "24px" }}>
+        <div className="admin-card-pad">
           <div style={{ background: "rgba(234, 179, 8, 0.1)", border: "1px solid rgba(234, 179, 8, 0.2)", borderRadius: "var(--r-md)", padding: "16px", marginBottom: "32px", display: "flex", gap: "12px", color: "var(--c-ink)" }}>
             <Shield size={20} style={{ color: "#eab308", flexShrink: 0 }} />
             <div style={{ fontSize: "0.9rem", lineHeight: 1.5 }}>
@@ -226,7 +226,7 @@ export default function ApiSettingsPage() {
             
             {/* GEMINI AI */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--c-border)", paddingBottom: 8 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8, borderBottom: "1px solid var(--c-border)", paddingBottom: 8 }}>
                 <h3 style={{ fontSize: "1rem", fontWeight: 600, color: "var(--c-gold)", margin: 0 }}>Google Gemini AI</h3>
               </div>
               
@@ -248,7 +248,7 @@ export default function ApiSettingsPage() {
                   </div>
                 </div>
                 
-                <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 12 }}>
                   <input 
                     type="file" 
                     accept=".xlsx, .xls" 
@@ -279,7 +279,7 @@ export default function ApiSettingsPage() {
 
             {/* MIDTRANS */}
             <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--c-border)", paddingBottom: 8 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8, borderBottom: "1px solid var(--c-border)", paddingBottom: 8 }}>
                 <h3 style={{ fontSize: "1rem", fontWeight: 600, color: "var(--c-gold)", margin: 0 }}>Midtrans Payment Gateway</h3>
                 
                 {/* Environment Toggle */}

@@ -112,13 +112,13 @@ export default function ProductForm({ initialData, families }: { initialData: an
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 350px", gap: 32, alignItems: "start" }}>
+    <form onSubmit={handleSubmit} className="admin-split-350">
       {initialData && <input type="hidden" name="id" value={initialData.id} />}
       <input type="hidden" name="existing_image_url" value={initialData?.image_url || ''} />
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: 24, minWidth: 0 }}>
         {/* Basic Info */}
-        <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", padding: 24, display: "flex", flexDirection: "column", gap: 20 }}>
+        <div className="admin-card-pad" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", display: "flex", flexDirection: "column", gap: 20 }}>
           <h2 style={{ fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)" }}>Informasi Dasar</h2>
           
           <div>
@@ -126,7 +126,7 @@ export default function ProductForm({ initialData, families }: { initialData: an
             <input type="text" name="name" required defaultValue={initialData?.name} className="input-field" style={{ width: "100%", padding: "10px 16px", background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)", color: "var(--c-ink)" }} />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div className="admin-grid-2">
             <div>
               <label style={{ display: "block", fontSize: "0.85rem", color: "var(--c-ink-dim)", marginBottom: 8 }}>Koleksi *</label>
               <input type="text" name="collection" required defaultValue={initialData?.collection} className="input-field" placeholder="Cth: Signature Series" style={{ width: "100%", padding: "10px 16px", background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)", color: "var(--c-ink)" }} />
@@ -163,7 +163,7 @@ export default function ProductForm({ initialData, families }: { initialData: an
             <textarea name="full_description" rows={5} defaultValue={initialData?.full_description} style={{ width: "100%", padding: "10px 16px", background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)", color: "var(--c-ink)", resize: "vertical" }} />
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div className="admin-grid-2">
             <div>
               <label style={{ display: "block", fontSize: "0.85rem", color: "var(--c-ink-dim)", marginBottom: 8 }}>Karakter / Mood (Bisa Pilih Lebih dari 1)</label>
               <input type="hidden" name="mood" value={moods.join(', ')} />
@@ -209,7 +209,7 @@ export default function ProductForm({ initialData, families }: { initialData: an
             </div>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+          <div className="admin-grid-2">
             <div>
               <label style={{ display: "block", fontSize: "0.85rem", color: "var(--c-ink-dim)", marginBottom: 8 }}>Kekuatan (Strength)</label>
               <select name="strength" defaultValue={initialData?.strength || "Medium"} style={{ width: "100%", padding: "10px 16px", background: "var(--bg-color)", border: "1px solid var(--c-border)", borderRadius: "var(--r-md)", color: "var(--c-ink)", WebkitAppearance: "none", MozAppearance: "none" }}>
@@ -226,10 +226,10 @@ export default function ProductForm({ initialData, families }: { initialData: an
         </div>
 
         {/* Sizes & Pricing */}
-        <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", padding: 24 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
+        <div className="admin-card-pad" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, marginBottom: 20 }}>
             <h2 style={{ fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)" }}>Varian & Harga</h2>
-            <button type="button" onClick={handleAddSize} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.85rem", color: "var(--c-gold)", background: "rgba(201, 169, 108, 0.1)", padding: "6px 12px", borderRadius: 100, border: "none", cursor: "pointer", fontWeight: 500 }}>
+            <button type="button" onClick={handleAddSize} style={{ display: "flex", alignItems: "center", gap: 6, fontSize: "0.85rem", color: "var(--c-gold)", background: "rgba(201, 169, 108, 0.1)", padding: "8px 14px", minHeight: 38, borderRadius: 100, border: "none", cursor: "pointer", fontWeight: 500 }}>
               <Plus size={14} /> Tambah Varian
             </button>
           </div>
@@ -241,7 +241,7 @@ export default function ProductForm({ initialData, families }: { initialData: an
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
               {sizes.map((size, index) => (
-                <div key={index} style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr auto", gap: 12, alignItems: "end", padding: 16, background: "var(--bg-color)", borderRadius: "var(--r-md)", border: "1px solid var(--c-border)" }}>
+                <div key={index} className="admin-variant-grid" style={{ padding: 16, background: "var(--bg-color)", borderRadius: "var(--r-md)", border: "1px solid var(--c-border)" }}>
                   <div>
                     <label style={{ fontSize: "0.75rem", color: "var(--c-ink-dim)" }}>Ukuran (ml)</label>
                     <input type="number" value={size.size_ml || ''} onChange={e => handleSizeChange(index, 'size_ml', e.target.value ? parseInt(e.target.value) : '')} style={{ width: "100%", padding: "8px 12px", background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-sm)", color: "var(--c-ink)", marginTop: 4 }} />
@@ -265,7 +265,7 @@ export default function ProductForm({ initialData, families }: { initialData: an
       </div>
 
       {/* Right Column (Image & Settings) */}
-      <div style={{ display: "flex", flexDirection: "column", gap: 24, position: "sticky", top: 24 }}>
+      <div className="admin-sticky-col" style={{ display: "flex", flexDirection: "column", gap: 24, minWidth: 0 }}>
         <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", padding: 24 }}>
           <h2 style={{ fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 20 }}>Gambar Utama</h2>
           <div style={{ position: "relative", width: "100%", minHeight: 350, borderRadius: "var(--r-md)", border: "1px dashed var(--c-border)", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", background: "var(--bg-color)", marginBottom: 16 }}>
@@ -358,7 +358,7 @@ export default function ProductForm({ initialData, families }: { initialData: an
           </div>
           
           <div style={{ padding: "20px", background: "var(--c-surface-1)", borderTop: "1px solid var(--c-border)", display: "flex", flexDirection: "column", gap: 16 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+            <div className="admin-grid-2">
               <div>
                 <label style={{ color: "var(--c-ink-dim)", fontSize: "0.85rem", marginBottom: 8, display: "block" }}>Zoom (Perbesar)</label>
                 <input 

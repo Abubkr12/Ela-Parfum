@@ -79,7 +79,7 @@ export default function AiSettingsPage() {
           </div>
         </div>
 
-        <div style={{ padding: "24px" }}>
+        <div className="admin-card-pad">
           <form onSubmit={(e) => { e.preventDefault(); handleSave(); }} style={{ display: "flex", flexDirection: "column", gap: 32 }}>
             
             {/* Preferred Model */}

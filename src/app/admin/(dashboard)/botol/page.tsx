@@ -217,16 +217,16 @@ export default function KatalogBotol() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+      <div className="admin-page-header">
         <div>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "2rem", color: "var(--c-ink)", fontWeight: 400, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.6rem, 4vw, 2rem)", color: "var(--c-ink)", fontWeight: 400, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
             <Cylinder color="var(--c-gold)" size={28}/> Katalog Botol Kosong
           </h1>
           <p style={{ color: "var(--c-ink-dim)" }}>Kelola data stok dan harga botol parfum.</p>
         </div>
         <button 
           onClick={openAddModal}
-          style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "var(--c-gold)", color: "#000", fontWeight: 600, borderRadius: "var(--r-md)", transition: "all 0.2s", border: 'none', cursor: 'pointer' }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", minHeight: 44, background: "var(--c-gold)", color: "#000", fontWeight: 600, borderRadius: "var(--r-md)", transition: "all 0.2s", border: 'none', cursor: 'pointer' }}
         >
           <Plus size={18} /> Tambah Botol
         </button>
@@ -244,8 +244,8 @@ export default function KatalogBotol() {
         </div>
       </div>
 
-      <div style={{ overflowX: 'auto', background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)' }}>
-        <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
+      <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar botol kosong" style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)' }}>
+        <table style={{ width: '100%', minWidth: 680, textAlign: 'left', borderCollapse: 'collapse' }}>
           <thead style={{ background: 'var(--c-surface-2)', borderBottom: '1px solid var(--c-border)' }}>
             <tr>
               <th style={{ padding: '16px 24px', fontWeight: 600, color: 'var(--c-ink-dim)', fontSize: '0.85rem' }}>Nama Botol</th>
@@ -326,8 +326,8 @@ export default function KatalogBotol() {
       </div>
 
       {isModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 24 }}>
-          <div style={{ background: 'var(--c-bg)', width: '100%', maxWidth: 500, borderRadius: 'var(--r-lg)', overflow: 'hidden', border: '1px solid var(--c-border)' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: 16 }}>
+          <div style={{ background: 'var(--c-bg)', width: '100%', maxWidth: 500, maxHeight: '92dvh', overflowY: 'auto', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)' }}>
             <div style={{ padding: '24px', borderBottom: '1px solid var(--c-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>{modalMode === 'add' ? 'Tambah Botol' : 'Edit Botol'}</h2>
               <button onClick={() => setIsModalOpen(false)} style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: 'var(--c-ink-dim)' }}>
@@ -372,7 +372,7 @@ export default function KatalogBotol() {
                 />
               </div>
               
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="admin-grid-2">
                 <div>
                   <label style={{ display: 'block', marginBottom: 8, fontWeight: 500, fontSize: '0.9rem' }}>Kapasitas (ml)</label>
                   <input 
@@ -464,7 +464,7 @@ export default function KatalogBotol() {
           </div>
           
           <div style={{ padding: "20px", background: "var(--c-surface-1)", borderTop: "1px solid var(--c-border)", display: "flex", flexDirection: "column", gap: 16 }}>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
+            <div className="admin-grid-2">
               <div>
                 <label style={{ color: "var(--c-ink-dim)", fontSize: "0.85rem", marginBottom: 8, display: "block" }}>Zoom (Perbesar)</label>
                 <input 

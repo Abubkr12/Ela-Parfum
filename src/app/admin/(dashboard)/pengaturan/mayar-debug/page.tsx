@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function MayarDebugPage() {
   return (
-    <div style={{ padding: "32px 40px", maxWidth: 1200, margin: "0 auto" }}>
+    <div style={{ padding: "8px 0", maxWidth: 1200, margin: "0 auto" }}>
       <WebhookLogsClient />
     </div>
   );

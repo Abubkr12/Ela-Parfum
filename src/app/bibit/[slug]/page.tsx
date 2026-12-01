@@ -294,7 +294,7 @@ export default function BibitDetailPage() {
           </nav>
 
           {/* Product Detail Grid */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(340px, 1fr))", gap: 40, alignItems: "start", marginBottom: 64 }}>
+          <div className="bibit-detail-grid">
             
             {/* Left: 5-Bottle Mockup Gallery */}
             <div>
@@ -325,7 +325,7 @@ export default function BibitDetailPage() {
               </div>
 
               {/* Thumbnails Row */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 10 }}>
+              <div className="bibit-thumb-grid">
                 {GALLERY_IMAGES.map((img, idx) => (
                   <button
                     key={idx}

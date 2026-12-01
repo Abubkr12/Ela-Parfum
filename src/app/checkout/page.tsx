@@ -506,7 +506,7 @@ export default function CheckoutPage() {
     <div className="customer-page">
       <PageHeader />
 
-      <div style={{ width: "min(1200px, calc(100% - 32px))", margin: "0 auto", padding: "100px 0 80px" }}>
+      <div className="checkout-page-shell">
         <div style={{ display: "flex", gap: 8, alignItems: "center", fontSize: "0.8rem", color: "var(--c-ink-dim)", marginBottom: 24 }}>
           <Link href="/keranjang" style={{ color: "var(--c-ink-dim)" }}>Keranjang</Link>
           <ChevronRight size={12} />
@@ -532,7 +532,7 @@ export default function CheckoutPage() {
         )}
 
         {/* METODE PEMENUHAN (PILIH: KURIR vs AMBIL DI TOKO) */}
-        <div style={{ background: "var(--c-surface-1)", padding: "6px", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)", marginBottom: 28, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+        <div className="checkout-fulfillment-tabs" style={{ background: "var(--c-surface-1)", padding: "6px", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)", marginBottom: 28 }}>
           <button
             type="button"
             onClick={() => {
@@ -590,12 +590,12 @@ export default function CheckoutPage() {
           </button>
         </div>
 
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 400px", gap: 32, alignItems: "start" }}>
-          <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+        <div className="checkout-grid">
+          <form onSubmit={handleSubmit} className="checkout-form-col">
             
             {/* JIKA KURIR: ALAMAT PENGIRIMAN */}
             {fulfillmentType === "delivery" && (
-              <div style={{ background: "var(--c-surface-1)", padding: 24, borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
+              <div className="checkout-card co-alamat" style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 20 }}>
                   <h2 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)" }}>
                     <MapPin size={18} style={{ color: "var(--c-gold)" }} />
@@ -654,7 +654,7 @@ export default function CheckoutPage() {
 
             {/* JIKA AMBIL DI TOKO: DATA PEMESAN */}
             {fulfillmentType === "pickup" && (
-              <div style={{ background: "var(--c-surface-1)", padding: 24, borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
+              <div className="checkout-card co-alamat" style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
                 <div style={{ marginBottom: 18 }}>
                   <h2 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 4 }}>
                     <User size={18} style={{ color: "var(--c-gold)" }} />
@@ -727,7 +727,7 @@ export default function CheckoutPage() {
             {(() => {
               const shouldShowDistance = fulfillmentType === "pickup" || !!selectedAddress;
               return (
-                <div style={{ background: "var(--c-surface-1)", padding: 24, borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
+                <div className="checkout-card co-cabang" style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
                     <div>
                       <h2 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 4 }}>
@@ -803,8 +803,8 @@ export default function CheckoutPage() {
                             position: "relative"
                           }}
                         >
-                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 12 }}>
-                            <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                          <div className="checkout-store-row">
+                            <div style={{ display: "flex", gap: 12, alignItems: "flex-start", minWidth: 0 }}>
                               <input 
                                 type="radio"
                                 name="selected_store"
@@ -872,7 +872,7 @@ export default function CheckoutPage() {
                             </div>
 
                             {shouldShowDistance && st.distanceText && (
-                              <div style={{ textAlign: "right", flexShrink: 0 }}>
+                              <div className="checkout-store-distance">
                                 <div style={{ fontSize: "0.95rem", fontWeight: 700, color: "var(--c-gold)" }}>{st.distanceText}</div>
                                 <div style={{ fontSize: "0.75rem", color: "var(--c-ink-muted)" }}>~{st.durationText}</div>
                               </div>
@@ -888,7 +888,7 @@ export default function CheckoutPage() {
 
             {/* OPSI PENGIRIMAN KURIR (HANYA JIKA DELIVERY) */}
             {fulfillmentType === "delivery" && (
-              <div style={{ background: "var(--c-surface-1)", padding: 24, borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
+              <div className="checkout-card co-opsi" style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
                 <h2 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 20 }}>
                   <Truck size={18} style={{ color: "var(--c-gold)" }} />
                   Opsi Kurir Pengiriman
@@ -920,11 +920,11 @@ export default function CheckoutPage() {
                           }}
                           style={{ accentColor: 'var(--c-gold)' }}
                         />
-                        <div style={{ flex: 1 }}>
+                        <div style={{ flex: 1, minWidth: 0 }}>
                           <div style={{ fontWeight: 600, color: 'var(--c-ink)' }}>{rate.courier_name} - {rate.courier_service_name}</div>
                           <div style={{ fontSize: '0.8rem', color: 'var(--c-ink-dim)' }}>Estimasi: {rate.duration}</div>
                         </div>
-                        <div style={{ fontWeight: 600, color: 'var(--c-gold)' }}>{formatRupiah(rate.price)}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--c-gold)', flexShrink: 0, whiteSpace: 'nowrap' }}>{formatRupiah(rate.price)}</div>
                       </label>
                     ))}
                   </div>
@@ -937,7 +937,7 @@ export default function CheckoutPage() {
             )}
 
             {/* METODE PEMBAYARAN */}
-            <div style={{ background: "var(--c-surface-1)", padding: 24, borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
+            <div className="checkout-card co-metode" style={{ background: "var(--c-surface-1)", borderRadius: "var(--r-lg)", border: "1px solid var(--c-border)" }}>
               <h2 style={{ display: "flex", alignItems: "center", gap: 10, fontSize: "1.1rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 20 }}>
                 <CreditCard size={18} style={{ color: "var(--c-gold)" }} />
                 Metode Pembayaran
@@ -1015,7 +1015,7 @@ export default function CheckoutPage() {
             <button 
               type="submit" 
               disabled={submitting || !selectedStore || !selectedStore.isAvailable || (fulfillmentType === 'delivery' && (!selectedCourier || !selectedAddress))} 
-              className="btn btn-primary" 
+              className="btn btn-primary co-button" 
               style={{ padding: "16px", justifyContent: "center", fontSize: "1rem", opacity: (submitting || !selectedStore || !selectedStore.isAvailable) ? 0.6 : 1 }}
             >
               {submitting ? (
@@ -1027,8 +1027,8 @@ export default function CheckoutPage() {
           </form>
 
           {/* Ringkasan Belanja */}
-          <div style={{ position: "sticky", top: 100 }}>
-            <div style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)", padding: 24 }}>
+          <div className="co-ringkasan">
+            <div className="checkout-card" style={{ background: "var(--c-surface-1)", border: "1px solid var(--c-border)", borderRadius: "var(--r-lg)" }}>
               <h3 style={{ fontFamily: "var(--font-display)", fontSize: "1.2rem", fontWeight: 400, color: "var(--c-ink)", marginBottom: 20 }}>
                 Ringkasan Belanja
               </h3>
@@ -1052,7 +1052,7 @@ export default function CheckoutPage() {
               {/* Voucher Section */}
               <div style={{ background: "var(--glass-bg)", padding: 16, borderRadius: "var(--r-md)", marginBottom: 20 }}>
                 <div style={{ fontSize: "0.85rem", fontWeight: 600, color: "var(--c-ink)", marginBottom: 8 }}>Punya Kode Voucher?</div>
-                <div style={{ display: "flex", gap: 8 }}>
+                <div className="checkout-voucher-row">
                   <input
                     className="input-field"
                     value={voucherCode}

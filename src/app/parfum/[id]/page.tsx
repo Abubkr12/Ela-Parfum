@@ -243,7 +243,7 @@ export default function PerfumeDetailPage() {
 
       {/* Main content */}
       <div style={{ width: "min(1200px, calc(100% - 32px))", margin: "0 auto", padding: "24px 0 64px" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48, alignItems: "start" }}>
+        <div className="product-detail-grid">
           {/* Left — Visual */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
             <div className={`perfume-card ${familyName}`} style={{ pointerEvents: "none", borderRadius: "var(--r-lg)", overflow: "hidden", width: "100%", maxWidth: 440 }}>
@@ -372,7 +372,7 @@ export default function PerfumeDetailPage() {
               const isOutOfStock = currentAvailableStock <= 0;
 
               return (
-                <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 32 }}>
+                <div className="product-cta-row">
                   <div style={{
                     display: "flex", alignItems: "center", gap: 0,
                     border: "1px solid var(--c-border)", borderRadius: "var(--r-md)",
@@ -380,24 +380,26 @@ export default function PerfumeDetailPage() {
                     opacity: isOutOfStock ? 0.5 : 1,
                   }}>
                     <button
+                      aria-label="Kurangi jumlah"
                       onClick={() => setQuantity(Math.max(1, quantity - 1))}
                       className="btn-icon"
-                      style={{ borderRadius: 0, width: 42, height: 42 }}
+                      style={{ borderRadius: 0, width: 44, height: 44 }}
                       disabled={isOutOfStock || quantity <= 1}
                     >
                       <Minus size={16} />
                     </button>
                     <div style={{
-                      width: 48, height: 42, display: "flex", alignItems: "center", justifyContent: "center",
+                      width: 48, height: 44, display: "flex", alignItems: "center", justifyContent: "center",
                       fontWeight: 600, color: "var(--c-ink)", fontSize: "0.95rem",
                       borderLeft: "1px solid var(--c-border)", borderRight: "1px solid var(--c-border)",
                     }}>
                       {isOutOfStock ? 0 : quantity}
                     </div>
                     <button
+                      aria-label="Tambah jumlah"
                       onClick={() => setQuantity(Math.min(currentAvailableStock, quantity + 1))}
                       className="btn-icon"
-                      style={{ borderRadius: 0, width: 42, height: 42 }}
+                      style={{ borderRadius: 0, width: 44, height: 44 }}
                       disabled={isOutOfStock || quantity >= currentAvailableStock}
                     >
                       <Plus size={16} />
@@ -406,7 +408,7 @@ export default function PerfumeDetailPage() {
 
                   <button
                     className="btn btn-primary"
-                    style={{ flex: 1, height: 42, fontSize: "0.9rem" }}
+                    style={{ flex: 1, minHeight: 44, fontSize: "0.9rem" }}
                     onClick={handleAddToCart}
                     disabled={!selectedSize || isOutOfStock}
                   >

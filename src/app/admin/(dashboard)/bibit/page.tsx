@@ -172,8 +172,8 @@ export default function KatalogBibit() {
   };
 
   const renderBibitTable = (data: any[]) => (
-    <div style={{ overflowX: 'auto' }}>
-      <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse' }}>
+    <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Daftar katalog bibit">
+      <table style={{ width: '100%', minWidth: 740, textAlign: 'left', borderCollapse: 'collapse' }}>
         <thead style={{ background: 'var(--c-surface-hover)', borderBottom: '1px solid var(--c-border)' }}>
           <tr>
             <th style={{ padding: '16px 24px', fontWeight: 600, color: 'var(--c-ink-dim)', fontSize: '0.85rem' }}>Nama Bibit</th>
@@ -259,20 +259,20 @@ export default function KatalogBibit() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+      <div className="admin-page-header">
         <div>
-          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "2rem", color: "var(--c-ink)", fontWeight: 400, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
+          <h1 style={{ fontFamily: "var(--font-display)", fontSize: "clamp(1.6rem, 4vw, 2rem)", color: "var(--c-ink)", fontWeight: 400, marginBottom: 8, display: 'flex', alignItems: 'center', gap: 12 }}>
             <Droplets color="var(--c-gold)" size={28}/> Katalog Bibit Parfum
           </h1>
           <p style={{ color: "var(--c-ink-dim)" }}>Kelola data stok dan detail fragrance oil (bibit).</p>
         </div>
-        <button onClick={openAddModal} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", background: "var(--c-gold)", color: "#000", fontWeight: 600, borderRadius: "var(--r-md)", transition: "all 0.2s", border: 'none', cursor: 'pointer' }}>
+        <button onClick={openAddModal} style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "10px 20px", minHeight: 44, background: "var(--c-gold)", color: "#000", fontWeight: 600, borderRadius: "var(--r-md)", transition: "all 0.2s", border: 'none', cursor: 'pointer' }}>
           <Plus size={18} /> Tambah Bibit
         </button>
       </div>
 
-      <div style={{ display: 'flex', gap: 16, borderBottom: '1px solid var(--c-border)', paddingBottom: 16 }}>
-        <div style={{ position: 'relative', maxWidth: 300, flex: 1 }}>
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', borderBottom: '1px solid var(--c-border)', paddingBottom: 16 }}>
+        <div style={{ position: 'relative', flex: '1 1 220px', minWidth: 0 }}>
           <Search size={16} style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)', color: 'var(--c-ink-dim)' }} />
           <input 
             placeholder="Cari bibit parfum..." 
@@ -317,7 +317,7 @@ export default function KatalogBibit() {
             {renderBibitTable(paginatedData)}
             
             {activeData.length > 0 && (
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', padding: '16px 24px', borderTop: '1px solid var(--c-border)', gap: 16 }}>
+              <div className="admin-pagination-grid" style={{ padding: '16px 24px', borderTop: '1px solid var(--c-border)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--c-ink-dim)', fontSize: '0.9rem' }}>
                   Tampilkan 
                   <select 
@@ -388,8 +388,8 @@ export default function KatalogBibit() {
 
       {/* Modal Add/Edit */}
       {isModalOpen && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: 20 }}>
-          <div style={{ background: 'var(--c-bg)', border: '1px solid var(--c-border)', borderRadius: 'var(--r-lg)', width: '100%', maxWidth: 500, padding: 32, maxHeight: '90vh', overflowY: 'auto' }}>
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 50, padding: 16 }}>
+          <div className="admin-modal-body" style={{ background: 'var(--c-bg)', border: '1px solid var(--c-border)', borderRadius: 'var(--r-lg)', width: '100%', maxWidth: 500, maxHeight: '90vh', overflowY: 'auto' }}>
             <h2 style={{ fontSize: '1.5rem', marginBottom: 24, color: 'var(--c-ink)', fontFamily: 'var(--font-display)' }}>
               {modalMode === 'add' ? 'Tambah Bibit Baru' : 'Edit Bibit'}
             </h2>

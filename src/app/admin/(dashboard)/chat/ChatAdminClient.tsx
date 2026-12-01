@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { Send, User, Archive, CheckCircle2 } from 'lucide-react';
+import { Send, User, Archive, CheckCircle2, ChevronLeft } from 'lucide-react';
 import { markChatAsRead, archiveChat } from './actions';
 
 interface Message {
@@ -117,9 +117,9 @@ export function ChatAdminClient({ initialChats }: { initialChats: Chat[] }) {
   };
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: '300px 1fr', gap: 24, height: 'calc(100vh - 180px)', minHeight: 500 }}>
+    <div className={`admin-chat-shell ${selectedChat ? 'chat-has-active' : ''}`}>
       {/* Sidebar Chat List */}
-      <div style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+      <div className="admin-chat-list" style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)', overflow: 'hidden', display: 'flex', flexDirection: 'column', minWidth: 0 }}>
         <div style={{ padding: 16, borderBottom: '1px solid var(--c-border)', background: 'var(--bg-color)' }}>
           <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--c-ink)' }}>Daftar Chat</h3>
         </div>
@@ -165,24 +165,32 @@ export function ChatAdminClient({ initialChats }: { initialChats: Chat[] }) {
       </div>
 
       {/* Chat Area */}
-      <div style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)', display: 'flex', flexDirection: 'column', overflow: 'hidden' }}>
+      <div className="admin-chat-room" style={{ background: 'var(--c-surface-1)', borderRadius: 'var(--r-lg)', border: '1px solid var(--c-border)', display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
         {selectedChat ? (
           <>
             {/* Header */}
-            <div style={{ padding: '16px 24px', borderBottom: '1px solid var(--c-border)', background: 'var(--bg-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ width: 40, height: 40, borderRadius: '50%', background: 'var(--c-gold-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--c-gold)' }}>
+            <div style={{ padding: '14px 16px', borderBottom: '1px solid var(--c-border)', background: 'var(--bg-color)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <button
+                  type="button"
+                  className="admin-chat-back"
+                  onClick={() => setSelectedChat(null)}
+                  aria-label="Kembali ke daftar chat"
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <div style={{ width: 40, height: 40, flexShrink: 0, borderRadius: '50%', background: 'var(--c-gold-dim)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--c-gold)' }}>
                   <User size={20} />
                 </div>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: '1.1rem', color: 'var(--c-ink)' }}>{selectedChat.customerName}</h3>
+                <div style={{ minWidth: 0 }}>
+                  <h3 style={{ margin: 0, fontSize: '1.05rem', color: 'var(--c-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{selectedChat.customerName}</h3>
                   <span style={{ fontSize: '0.8rem', color: 'var(--c-ink-dim)' }}>Online (Sesi 24 Jam)</span>
                 </div>
               </div>
 
               <button 
                 onClick={() => handleArchive(selectedChat.id)}
-                style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 16px', background: 'transparent', border: '1px solid var(--c-border)', borderRadius: 'var(--r-md)', color: 'var(--c-ink-dim)', cursor: 'pointer' }}
+                style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '8px 14px', minHeight: 40, background: 'transparent', border: '1px solid var(--c-border)', borderRadius: 'var(--r-md)', color: 'var(--c-ink-dim)', cursor: 'pointer', flexShrink: 0 }}
               >
                 <Archive size={16} /> Arsipkan Chat
               </button>
@@ -217,19 +225,19 @@ export function ChatAdminClient({ initialChats }: { initialChats: Chat[] }) {
             </div>
 
             {/* Input Form */}
-            <form onSubmit={sendMessage} style={{ padding: 16, background: 'var(--bg-color)', borderTop: '1px solid var(--c-border)', display: 'flex', gap: 12 }}>
+            <form onSubmit={sendMessage} style={{ padding: 14, background: 'var(--bg-color)', borderTop: '1px solid var(--c-border)', display: 'flex', gap: 10 }}>
               <input 
                 type="text" 
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 placeholder="Ketik balasan untuk pelanggan..."
                 disabled={loading}
-                style={{ flex: 1, padding: '12px 16px', borderRadius: 'var(--r-md)', border: '1px solid var(--c-border)', background: 'var(--c-surface-1)', color: 'var(--c-ink)', outline: 'none' }}
+                style={{ flex: 1, minWidth: 0, padding: '12px 14px', borderRadius: 'var(--r-md)', border: '1px solid var(--c-border)', background: 'var(--c-surface-1)', color: 'var(--c-ink)', outline: 'none' }}
               />
               <button 
                 type="submit"
                 disabled={loading || !input.trim()}
-                style={{ padding: '0 24px', borderRadius: 'var(--r-md)', background: 'var(--c-gold)', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', opacity: (loading || !input.trim()) ? 0.5 : 1 }}
+                style={{ padding: '0 18px', minHeight: 44, flexShrink: 0, borderRadius: 'var(--r-md)', background: 'var(--c-gold)', color: '#fff', border: 'none', display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', opacity: (loading || !input.trim()) ? 0.5 : 1 }}
               >
                 <Send size={18} /> Kirim
               </button>

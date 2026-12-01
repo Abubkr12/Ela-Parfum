@@ -139,16 +139,16 @@ export default function PesananKustomDetailPage() {
         </div>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 350px", gap: 24 }}>
+      <div className="admin-split-350-compact">
         {/* Left Column - Details */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 32, minWidth: 0 }}>
           
-          <div className="card mobile-pad-reduce" style={{ padding: "32px", border: "1px solid var(--c-border)", boxShadow: "0 10px 40px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.05)", background: "var(--c-surface-2)", overflow: "hidden", position: "relative" }}>
+          <div className="card admin-card-pad-lg" style={{ border: "1px solid var(--c-border)", boxShadow: "0 10px 40px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.05)", background: "var(--c-surface-2)", overflow: "hidden", position: "relative" }}>
             <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "4px", background: "linear-gradient(90deg, var(--c-gold), var(--c-gold-light))" }}></div>
             <h3 style={{ fontSize: "1.2rem", marginBottom: 24, color: "var(--c-ink)", borderBottom: "1px solid var(--c-border)", paddingBottom: 16, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
               Info Pelanggan
             </h3>
-            <div className="grid-2-col" style={{ gap: 20 }}>
+            <div className="admin-grid-2-wide">
               <div style={{ background: "rgba(0,0,0,0.02)", padding: "12px 16px", borderRadius: "var(--r-md)" }}>
                 <p style={{ fontSize: "0.8rem", color: "var(--c-ink-dim)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 4 }}>Nama</p>
                 <p style={{ fontWeight: 600, color: "var(--c-ink)", fontSize: "1.05rem" }}>{request.customer_name}</p>
@@ -167,8 +167,8 @@ export default function PesananKustomDetailPage() {
             </div>
           </div>
 
-          <div className="card mobile-pad-reduce" style={{ padding: "32px", border: "1px solid var(--c-border)", boxShadow: "0 10px 40px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.05)", background: "var(--c-surface-2)" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px solid var(--c-border)", paddingBottom: 16, marginBottom: 24 }}>
+          <div className="card admin-card-pad-lg" style={{ border: "1px solid var(--c-border)", boxShadow: "0 10px 40px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.05)", background: "var(--c-surface-2)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, borderBottom: "1px solid var(--c-border)", paddingBottom: 16, marginBottom: 24 }}>
               <h3 style={{ fontSize: "1.2rem", color: "var(--c-ink)", fontWeight: 700, margin: 0 }}>Resep Racikan AI</h3>
               <span style={{ background: "var(--c-gold-dim)", border: "1px solid var(--c-gold)", color: "var(--c-gold)", padding: "6px 16px", borderRadius: "var(--r-pill)", fontSize: "0.85rem", fontWeight: 700, letterSpacing: "1px" }}>
                 {request.volume_ml || 30} ML
@@ -196,7 +196,7 @@ export default function PesananKustomDetailPage() {
               </div>
 
               {/* Rincian Komposisi ML (Bibit & Pelarut) */}
-              <div style={{ marginBottom: 24, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+              <div className="admin-grid-2" style={{ marginBottom: 24, gap: 12 }}>
                 {(() => {
                   const volume = request.volume_ml || 30;
                   const ratioStr = request.ai_recipe?.ratio || '50/50';
@@ -238,10 +238,10 @@ export default function PesananKustomDetailPage() {
         </div>
 
         {/* Right Column - Pricing & Actions */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 32 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 32, minWidth: 0 }}>
           
-          <div className="card mobile-pad-reduce" style={{ padding: "32px", background: "var(--glass-bg)", backdropFilter: "blur(20px)", border: "1px solid var(--c-border)", boxShadow: "var(--shadow-float)" }}>
-            <h3 style={{ fontSize: "1.2rem", marginBottom: 24, color: "var(--c-ink)", display: "flex", justifyContent: "space-between", alignItems: "center", borderBottom: "1px dashed var(--c-border)", paddingBottom: 16 }}>
+          <div className="card admin-card-pad-lg" style={{ background: "var(--glass-bg)", backdropFilter: "blur(20px)", border: "1px solid var(--c-border)", boxShadow: "var(--shadow-float)" }}>
+            <h3 style={{ fontSize: "1.2rem", marginBottom: 24, color: "var(--c-ink)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 10, borderBottom: "1px dashed var(--c-border)", paddingBottom: 16 }}>
               <span style={{ fontWeight: 700 }}>Status Pesanan</span>
               <span style={{ fontSize: "0.8rem", padding: "6px 14px", borderRadius: "var(--r-pill)", background: request.status === 'pending' ? "rgba(234, 179, 8, 0.15)" : "rgba(59, 130, 246, 0.15)", color: request.status === 'pending' ? "#eab308" : "#3b82f6", fontWeight: 700, letterSpacing: "1px", border: `1px solid ${request.status === 'pending' ? 'rgba(234, 179, 8, 0.3)' : 'rgba(59, 130, 246, 0.3)'}` }}>
                 {request.status.toUpperCase()}

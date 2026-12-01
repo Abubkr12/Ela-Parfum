@@ -775,9 +775,9 @@ export default function PenjualanClient({ initialOrders }: PenjualanClientProps)
         
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', alignItems: 'center' }}>
           {/* Rentang Waktu */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', maxWidth: '100%' }}>
             <span style={{ fontSize: '0.875rem', color: 'var(--c-ink-muted)', fontWeight: 500 }}>Rentang:</span>
-            <div style={{ display: 'flex', gap: '0.25rem', backgroundColor: 'var(--c-surface-2)', padding: '0.25rem', borderRadius: 'var(--r-md)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', backgroundColor: 'var(--c-surface-2)', padding: '0.25rem', borderRadius: 'var(--r-md)' }}>
               {(['hari-ini', '7-hari', '30-hari', '3-bulan', '1-tahun', 'semua', 'custom'] as TimeRange[]).map(r => (
                 <button
                   key={r}
@@ -797,9 +797,9 @@ export default function PenjualanClient({ initialOrders }: PenjualanClientProps)
           </div>
           
           {/* Granularitas */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '0.75rem', maxWidth: '100%' }}>
             <span style={{ fontSize: '0.875rem', color: 'var(--c-ink-muted)', fontWeight: 500 }}>Tampilkan per:</span>
-            <div style={{ display: 'flex', gap: '0.25rem', backgroundColor: 'var(--c-surface-2)', padding: '0.25rem', borderRadius: 'var(--r-md)' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.25rem', backgroundColor: 'var(--c-surface-2)', padding: '0.25rem', borderRadius: 'var(--r-md)' }}>
               {(['menit', 'jam', 'harian', 'mingguan', 'bulanan', 'tahunan'] as Granularity[]).map(g => (
                 <button
                   key={g}
@@ -839,7 +839,7 @@ export default function PenjualanClient({ initialOrders }: PenjualanClientProps)
         </div>
 
         {timeRange === 'custom' && (
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center', paddingTop: '0.5rem', borderTop: '1px solid var(--c-border)' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', paddingTop: '0.5rem', borderTop: '1px solid var(--c-border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <CalendarIcon size={16} color="var(--c-ink-muted)" />
               <input type="date" value={customStart} onChange={e => setCustomStart(e.target.value)} 
@@ -905,15 +905,15 @@ export default function PenjualanClient({ initialOrders }: PenjualanClientProps)
         <div style={{ padding: '1.25rem', borderBottom: '1px solid var(--c-border)', display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between' }}>
           <h2 style={{ fontSize: '1.125rem', fontWeight: 600, color: 'var(--c-ink)', margin: 0, display: 'flex', alignItems: 'center' }}>Riwayat Transaksi</h2>
           
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
-            <div style={{ position: 'relative' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', flex: '1 1 auto' }}>
+            <div style={{ position: 'relative', flex: '1 1 200px', minWidth: 0 }}>
               <Search size={16} style={{ position: 'absolute', left: '0.75rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--c-ink-muted)' }} />
               <input 
                 type="text" 
                 placeholder="Cari kode/pelanggan..." 
                 value={search}
                 onChange={e => setSearch(e.target.value)}
-                style={{ padding: '0.5rem 0.5rem 0.5rem 2.25rem', borderRadius: 'var(--r-md)', border: '1px solid var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)', width: '200px' }}
+                style={{ padding: '0.5rem 0.5rem 0.5rem 2.25rem', borderRadius: 'var(--r-md)', border: '1px solid var(--c-border)', backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink)', width: '100%', minWidth: 0 }}
               />
             </div>
             
@@ -944,7 +944,7 @@ export default function PenjualanClient({ initialOrders }: PenjualanClientProps)
         </div>
 
         {/* Table */}
-        <div style={{ overflowX: 'auto' }}>
+        <div className="admin-table-scroll" tabIndex={0} role="region" aria-label="Riwayat transaksi penjualan">
           <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '850px' }}>
             <thead>
               <tr style={{ backgroundColor: 'var(--c-surface-2)', color: 'var(--c-ink-muted)', fontSize: '0.75rem', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
